@@ -9,8 +9,9 @@ int main(int argc, char *argv[])
 
     LoginWindow loginWin;
 
-    QObject::connect(&loginWin, &LoginWindow::sigLoginSucceeded, [&loginWin]() {
-        HomeWindow *homeWin = new HomeWindow();
+    QObject::connect(&loginWin, &LoginWindow::sigLoginSucceeded,
+                     [&loginWin](const QString &username) {
+        HomeWindow *homeWin = new HomeWindow(username);
         homeWin->setAttribute(Qt::WA_DeleteOnClose);
         homeWin->show();
         loginWin.close();

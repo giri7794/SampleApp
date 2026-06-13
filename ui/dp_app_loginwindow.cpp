@@ -80,7 +80,7 @@ void LoginWindow::onLoginClicked()
 
     if (validateCredentials(username, password)) {
         m_ui->lblError->setVisible(false);
-        emit sigLoginSucceeded();
+        emit sigLoginSucceeded(username);
     } else {
         m_ui->edtPassword->clear();
         m_ui->edtPassword->setFocus();

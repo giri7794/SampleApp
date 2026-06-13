@@ -36,8 +36,8 @@ public:
     ~LoginWindow();
 
 signals:
-    /** @brief Emitted after credentials are validated successfully. */
-    void sigLoginSucceeded();
+    /** @brief Emitted after credentials are validated successfully. Carries the authenticated username. */
+    void sigLoginSucceeded(const QString &username);
 
 private slots:
     /** @brief Validates credentials and emits sigLoginSucceeded or shows error. */

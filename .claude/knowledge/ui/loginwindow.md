@@ -25,7 +25,7 @@ QDialog (320×190) — QVBoxLayout:
 
 | Signal | Emitted When |
 |--------|-------------|
-| `sigLoginSucceeded()` | Credentials validated successfully |
+| `sigLoginSucceeded(const QString &username)` | Credentials validated; carries the authenticated username |
 
 ## Slots
 

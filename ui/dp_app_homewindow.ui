@@ -15,17 +15,142 @@
   </property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout">
-    <property name="margin">
-     <number>0</number>
-    </property>
-    <property name="spacing">
-     <number>0</number>
-    </property>
+    <property name="leftMargin"><number>0</number></property>
+    <property name="topMargin"><number>0</number></property>
+    <property name="rightMargin"><number>0</number></property>
+    <property name="bottomMargin"><number>0</number></property>
+    <property name="spacing"><number>0</number></property>
+    <!-- Header -->
     <item>
-     <widget class="QStackedWidget" name="stkPages">
-      <property name="currentIndex">
-       <number>0</number>
+     <widget class="QWidget" name="wgtHeader">
+      <property name="minimumSize">
+       <size><width>0</width><height>48</height></size>
       </property>
+      <property name="maximumSize">
+       <size><width>16777215</width><height>48</height></size>
+      </property>
+      <layout class="QHBoxLayout" name="headerLayout">
+       <property name="leftMargin"><number>4</number></property>
+       <property name="topMargin"><number>4</number></property>
+       <property name="rightMargin"><number>4</number></property>
+       <property name="bottomMargin"><number>4</number></property>
+       <property name="spacing"><number>8</number></property>
+       <item>
+        <widget class="QPushButton" name="btnMenu">
+         <property name="minimumSize">
+          <size><width>36</width><height>36</height></size>
+         </property>
+         <property name="maximumSize">
+          <size><width>36</width><height>36</height></size>
+         </property>
+         <property name="text"><string>&#9776;</string></property>
+         <property name="flat"><bool>true</bool></property>
+         <property name="checkable"><bool>true</bool></property>
+         <property name="checked"><bool>true</bool></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblPageHeader">
+         <property name="text"><string>dp_app</string></property>
+         <property name="font">
+          <font>
+           <bold>true</bold>
+           <pointsize>13</pointsize>
+          </font>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="headerSpacer">
+         <property name="orientation"><enum>Qt::Horizontal</enum></property>
+         <property name="sizeHint" stdset="0">
+          <size><width>40</width><height>20</height></size>
+         </property>
+        </spacer>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <!-- Body: sidebar + content -->
+    <item>
+     <widget class="QWidget" name="wgtBody">
+      <layout class="QHBoxLayout" name="bodyLayout">
+       <property name="leftMargin"><number>0</number></property>
+       <property name="topMargin"><number>0</number></property>
+       <property name="rightMargin"><number>0</number></property>
+       <property name="bottomMargin"><number>0</number></property>
+       <property name="spacing"><number>0</number></property>
+       <item>
+        <widget class="QListWidget" name="lstNavigation">
+         <property name="minimumSize">
+          <size><width>160</width><height>0</height></size>
+         </property>
+         <property name="maximumSize">
+          <size><width>160</width><height>16777215</height></size>
+         </property>
+         <property name="iconSize">
+          <size><width>24</width><height>24</height></size>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QStackedWidget" name="stkPages">
+         <property name="currentIndex"><number>0</number></property>
+         <widget class="QWidget" name="pageConfiguration"/>
+         <widget class="QWidget" name="pageDisplay"/>
+         <widget class="QWidget" name="pageDebug"/>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <!-- Footer -->
+    <item>
+     <widget class="QWidget" name="wgtFooter">
+      <property name="minimumSize">
+       <size><width>0</width><height>32</height></size>
+      </property>
+      <property name="maximumSize">
+       <size><width>16777215</width><height>32</height></size>
+      </property>
+      <layout class="QHBoxLayout" name="footerLayout">
+       <property name="leftMargin"><number>8</number></property>
+       <property name="topMargin"><number>2</number></property>
+       <property name="rightMargin"><number>8</number></property>
+       <property name="bottomMargin"><number>2</number></property>
+       <property name="spacing"><number>16</number></property>
+       <item>
+        <widget class="QLabel" name="lblDate">
+         <property name="text"><string>0000-00-00</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblTime">
+         <property name="text"><string>00:00:00</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblElapsedTime">
+         <property name="text"><string>Elapsed: 00:00:00</string></property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="footerSpacer">
+         <property name="orientation"><enum>Qt::Horizontal</enum></property>
+         <property name="sizeHint" stdset="0">
+          <size><width>40</width><height>20</height></size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblLoginUser">
+         <property name="text"><string>USER</string></property>
+         <property name="alignment">
+          <set>Qt::AlignRight|Qt::AlignVCenter</set>
+         </property>
+        </widget>
+       </item>
+      </layout>
      </widget>
     </item>
    </layout>

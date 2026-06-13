@@ -50,6 +50,9 @@
         </widget>
        </item>
        <item>
+        <!-- Static product name, centered across full header width.
+             The right balancer spacer (44 px) mirrors btnMenu + spacing
+             so the label expands symmetrically on both sides. -->
         <widget class="QLabel" name="lblPageHeader">
          <property name="text"><string>dp_app</string></property>
          <property name="font">
@@ -58,13 +61,17 @@
            <pointsize>13</pointsize>
           </font>
          </property>
+         <property name="alignment">
+          <set>Qt::AlignCenter</set>
+         </property>
         </widget>
        </item>
        <item>
-        <spacer name="headerSpacer">
+        <spacer name="headerBalancer">
          <property name="orientation"><enum>Qt::Horizontal</enum></property>
+         <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
          <property name="sizeHint" stdset="0">
-          <size><width>40</width><height>20</height></size>
+          <size><width>44</width><height>20</height></size>
          </property>
         </spacer>
        </item>
@@ -96,9 +103,10 @@
        <item>
         <widget class="QStackedWidget" name="stkPages">
          <property name="currentIndex"><number>0</number></property>
+         <widget class="QWidget" name="pageAdministrator"/>
+         <widget class="QWidget" name="pageHome"/>
          <widget class="QWidget" name="pageConfiguration"/>
-         <widget class="QWidget" name="pageDisplay"/>
-         <widget class="QWidget" name="pageDebug"/>
+         <widget class="QWidget" name="pageMaintenance"/>
         </widget>
        </item>
       </layout>

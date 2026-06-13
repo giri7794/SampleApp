@@ -2,9 +2,11 @@
  * @file dp_app_homewindow.h
  * @brief Home window — main application shell with navigation framework.
  *
- * Hosts a header bar (menu toggle + page title), a collapsible sidebar
- * (QListWidget), a QStackedWidget content area, and a footer bar
- * (date/time/elapsed/user). Navigation selection drives the stacked widget.
+ * Header: hamburger toggle + static product name (center-aligned).
+ * Sidebar: collapsible QListWidget; Administrator entry visible to admin only.
+ * Content: QStackedWidget — Administrator(0), Home(1), Configuration(2),
+ *          Maintenance(3), About(4).
+ * Footer: live date / time / elapsed / logged-in user.
  */
 
 #ifndef DP_APP_HOMEWINDOW_H
@@ -22,15 +24,16 @@ class QTimer;
 
 /**
  * @class HomeWindow
- * @brief Main application window with sidebar navigation and paged content.
+ * @brief Main application window with role-aware sidebar navigation.
  *
- * Pages (QStackedWidget indices):
- *   0 — Configuration (placeholder)
- *   1 — Display       (placeholder)
- *   2 — Debug         (placeholder)
- *   3 — About         (AboutPage instance)
+ * Navigation entries and their stkPages indices:
+ *   0 — Administrator (admin only)
+ *   1 — Home
+ *   2 — Configuration
+ *   3 — Maintenance
+ *   4 — About  (AboutPage, added in constructor)
  *
- * Default page is About (index 3).
+ * Default page: About.
  */
 class HomeWindow : public QMainWindow
 {
@@ -39,7 +42,7 @@ class HomeWindow : public QMainWindow
 public:
     /**
      * @brief Constructs the home window.
-     * @param username  Authenticated username displayed in the footer.
+     * @param username  Authenticated username; drives role-based nav and footer label.
      * @param parent    Optional parent widget.
      */
     explicit HomeWindow(const QString &username, QWidget *parent = nullptr);
@@ -51,15 +54,19 @@ private slots:
     /** @brief Toggles sidebar between expanded (160 px) and folded (48 px). */
     void onMenuClicked();
 
-    /** @brief Switches the content page and updates the page header title. */
-    void onPageChanged(int index);
+    /** @brief Switches content page when nav selection changes. */
+    void onPageChanged(int row);
 
-    /** @brief Updates footer date, time, and application elapsed time (1 s cadence). */
+    /** @brief Updates footer date, time, and elapsed time (1 s cadence). */
     void onTimerTick();
 
 private:
-    /** @brief Populates lstNavigation with icons and labels. */
+    /** @brief Populates lstNavigation; skips admin-only entries for non-admin users. */
     void setupNavigation();
+
+    static const int MAX_NAV_ENTRIES    = 5;
+    static const int SIDEBAR_EXPANDED_WIDTH = 160;
+    static const int SIDEBAR_FOLDED_WIDTH   = 48;
 
     Ui::HomeWindow *m_ui;
     AboutPage      *m_aboutPage;
@@ -68,8 +75,9 @@ private:
     int             m_elapsedSeconds;
     bool            m_sidebarExpanded;
 
-    static const int SIDEBAR_EXPANDED_WIDTH = 160;
-    static const int SIDEBAR_FOLDED_WIDTH   = 48;
+    int m_navPageMap[MAX_NAV_ENTRIES];   /**< nav list row  → stkPages index      */
+    int m_navEntryMap[MAX_NAV_ENTRIES];  /**< nav list row  → NAV_ENTRIES[] index */
+    int m_navCount;                      /**< active entries in lstNavigation      */
 };
 
 #endif /* DP_APP_HOMEWINDOW_H */

@@ -20,22 +20,23 @@
 namespace {
 
 struct NavEntry {
-    const char              *label;
-    QStyle::StandardPixmap   icon;
-    const char              *pageTitle;
+    const char             *label;
+    QStyle::StandardPixmap  icon;
+    int                     pageIndex; /* stkPages index */
+    bool                    adminOnly;
 };
 
+/* Order matches approved spec: Administrator, Home, Configuration, Maintenance, About */
 static const NavEntry NAV_ENTRIES[] = {
-    { "Configuration", QStyle::SP_FileDialogDetailedView, "Configuration" },
-    { "Display",       QStyle::SP_DesktopIcon,            "Display"       },
-    { "Debug",         QStyle::SP_MessageBoxWarning,      "Debug"         },
-    { "About",         QStyle::SP_MessageBoxInformation,  "dp_app"        }
+    { "Administrator", QStyle::SP_ComputerIcon,           0, true  },
+    { "Home",          QStyle::SP_DesktopIcon,            1, false },
+    { "Configuration", QStyle::SP_FileDialogDetailedView, 2, false },
+    { "Maintenance",   QStyle::SP_MessageBoxWarning,      3, false },
+    { "About",         QStyle::SP_MessageBoxInformation,  4, false },
 };
 
-static constexpr int NAV_COUNT =
-    static_cast<int>(sizeof(NAV_ENTRIES) / sizeof(NAV_ENTRIES[0]));
-
-static constexpr int PAGE_ABOUT_INDEX = NAV_COUNT - 1; /* 3 */
+static constexpr int TOTAL_NAV_ENTRIES = 5;
+static constexpr int PAGE_ABOUT_INDEX  = 4; /* AboutPage is added as stkPages index 4 */
 
 } /* anonymous namespace */
 
@@ -49,12 +50,15 @@ HomeWindow::HomeWindow(const QString &username, QWidget *parent)
     , m_aboutPage(nullptr)
     , m_timer(new QTimer(this))
     , m_username(username)
-    , m_elapsedSeconds(-1) /* first onTimerTick() call brings it to 0 */
+    , m_elapsedSeconds(-1) /* first onTimerTick() brings this to 0 */
     , m_sidebarExpanded(true)
+    , m_navPageMap()        /* zero-initialised */
+    , m_navEntryMap()       /* zero-initialised */
+    , m_navCount(0)
 {
     m_ui->setupUi(this);
 
-    /* Add About page as the last entry in the stacked widget (index 3). */
+    /* Add the About page as stkPages index 4 (beyond the 4 .ui placeholders). */
     m_aboutPage = new AboutPage(this);
     m_ui->stkPages->addWidget(m_aboutPage);
 
@@ -63,21 +67,21 @@ HomeWindow::HomeWindow(const QString &username, QWidget *parent)
     /* Footer: show authenticated user in uppercase. */
     m_ui->lblLoginUser->setText(m_username.toUpper());
 
-    /* 1-second timer for date / time / elapsed. */
+    /* 1-second timer for footer date / time / elapsed. */
     connect(m_timer, &QTimer::timeout, this, &HomeWindow::onTimerTick);
     m_timer->start(1000);
     onTimerTick(); /* populate footer immediately without waiting 1 s */
 
-    /* Menu button toggles sidebar. */
+    /* Menu toggle. */
     connect(m_ui->btnMenu, &QPushButton::clicked,
             this, &HomeWindow::onMenuClicked);
 
-    /* Set default page (About) before wiring navigation to avoid spurious signal). */
+    /* Set default page (About = last entry) before connecting nav signal. */
+    const int defaultRow = m_navCount - 1;
     m_ui->stkPages->setCurrentIndex(PAGE_ABOUT_INDEX);
-    m_ui->lstNavigation->setCurrentRow(PAGE_ABOUT_INDEX);
-    m_ui->lblPageHeader->setText(QLatin1String(NAV_ENTRIES[PAGE_ABOUT_INDEX].pageTitle));
+    m_ui->lstNavigation->setCurrentRow(defaultRow);
 
-    /* Wire navigation last so the setCurrentRow above does not trigger onPageChanged. */
+    /* Wire navigation last so the setCurrentRow above does not fire onPageChanged. */
     connect(m_ui->lstNavigation, &QListWidget::currentRowChanged,
             this, &HomeWindow::onPageChanged);
 }
@@ -94,12 +98,25 @@ HomeWindow::~HomeWindow()
 void HomeWindow::setupNavigation()
 {
     QStyle *style = QApplication::style();
+    const bool isAdmin =
+        (m_username.compare(QLatin1String("admin"), Qt::CaseInsensitive) == 0);
 
-    for (int i = 0; i < NAV_COUNT; ++i) {
+    m_navCount = 0;
+
+    for (int i = 0; i < TOTAL_NAV_ENTRIES; ++i) {
+        if (NAV_ENTRIES[i].adminOnly && !isAdmin) {
+            continue;
+        }
+
+        m_navPageMap[m_navCount]  = NAV_ENTRIES[i].pageIndex;
+        m_navEntryMap[m_navCount] = i;
+
         QListWidgetItem *item = new QListWidgetItem(
             style->standardIcon(NAV_ENTRIES[i].icon),
             QLatin1String(NAV_ENTRIES[i].label));
         m_ui->lstNavigation->addItem(item);
+
+        ++m_navCount;
     }
 }
 
@@ -117,20 +134,20 @@ void HomeWindow::onMenuClicked()
 
     m_ui->lstNavigation->setFixedWidth(width);
 
-    for (int i = 0; i < NAV_COUNT; ++i) {
+    for (int i = 0; i < m_navCount; ++i) {
         m_ui->lstNavigation->item(i)->setText(
-            m_sidebarExpanded ? QLatin1String(NAV_ENTRIES[i].label) : QString());
+            m_sidebarExpanded
+            ? QLatin1String(NAV_ENTRIES[m_navEntryMap[i]].label)
+            : QString());
     }
 }
 
-void HomeWindow::onPageChanged(int index)
+void HomeWindow::onPageChanged(int row)
 {
-    if (index < 0 || index >= NAV_COUNT) {
+    if (row < 0 || row >= m_navCount) {
         return;
     }
-
-    m_ui->stkPages->setCurrentIndex(index);
-    m_ui->lblPageHeader->setText(QLatin1String(NAV_ENTRIES[index].pageTitle));
+    m_ui->stkPages->setCurrentIndex(m_navPageMap[row]);
 }
 
 void HomeWindow::onTimerTick()

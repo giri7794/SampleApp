@@ -1,0 +1,11 @@
+# Store all text files with LF in the repository.
+# Git converts to CRLF on Windows checkout automatically.
+* text=auto eol=lf
+
+# Force binary treatment for compiled output
+*.exe binary
+*.dll binary
+*.lib binary
+*.a   binary
+*.o   binary
+*.obj binary

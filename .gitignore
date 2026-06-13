@@ -1,0 +1,47 @@
+# Build output
+build/
+out/
+*.exe
+*.dll
+*.lib
+*.a
+*.o
+*.obj
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+_deps/
+
+# Ninja
+build.ninja
+.ninja_deps
+.ninja_log
+rules.ninja
+
+# IDE — VS Code
+.vscode/
+
+# IDE — Qt Creator
+*.pro.user
+*.qbs.user
+CMakeLists.txt.user
+
+# IDE — CLion
+.idea/
+cmake-build-*/
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Temporary files
+*.swp
+*.swo
+*~
+*.bak

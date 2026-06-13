@@ -1,0 +1,153 @@
+Project Rules
+
+1. Implement common infrastructure first:
+
+./common/Types.h
+./common/ErrorCodes.h
+
+Types.h:
+
+* Define user datatypes:
+
+  * S8BIT
+  * U8BIT
+  * S16BIT
+  * U16BIT
+  * S32BIT
+  * U32BIT
+  * S64BIT
+  * U64BIT
+
+ErrorCodes.h:
+
+* Common application error codes
+* All APIs return S32BIT
+* Success = ERR_SUCCESS (0)
+* Failures = negative error codes
+* No exceptions
+
+2. Naming Convention
+
+Wrapper Header:
+dp_wrp_<module>pro.h
+
+Wrapper Source:
+dp_wrp_<module>.cpp
+
+Example:
+dp_wrp_serialportpro.h
+dp_wrp_serialport.cpp
+
+3. Documentation
+
+All public APIs must use Doxygen comments.
+
+4. Approval Rule (Mandatory)
+
+After every design phase STOP.
+
+Do not generate implementation until I explicitly reply:
+
+APPROVED
+
+Never continue automatically.
+
+---
+
+## PHASE 1
+
+Module:
+module/serialport
+
+Description:
+Serial port communication wrapper.
+
+Step 1:
+Analyze requirements and provide complete API list.
+
+Include APIs for:
+
+* GetAvailablePorts
+* Open
+* Close
+* Read
+* Write
+* Flush
+* Configure
+* Timeout
+* Status
+* Error retrieval
+
+STOP and wait for approval.
+
+Step 2:
+After approval generate:
+
+dp_wrp_serialportpro.h
+
+containing:
+
+* class definition
+* Doxygen comments
+* public/private members
+
+STOP and wait for approval.
+
+Step 3:
+After approval generate:
+
+dp_wrp_serialport.cpp
+
+Requirements:
+
+* Proper error handling
+* No exceptions
+* Clean implementation
+
+---
+
+## PHASE 2
+
+Module:
+module/communication
+
+Description:
+Hardware communication layer using serial port wrapper.
+
+Ports:
+
+1. Configuration Port
+
+Write Command: <A5><ADDR_LSB><ADDR_MSB><DATA_LSB><DATA_MSB><CHK>
+
+Response:
+<50>
+
+Read Command: <A5><ADDR_LSB><ADDR_MSB><CHK>
+
+Response:
+<50><DATA_LSB><DATA_MSB>
+
+Address and Data are little-endian.
+
+Checksum:
+XOR of all bytes excluding checksum byte.
+
+2. Health Monitoring Port
+
+Packet: <A5><A5><47><75><DATA><CHK>
+
+Requirements:
+
+* Validate header
+* Validate checksum
+* Return DATA only
+
+Simulation Requirements:
+
+* Compile-time simulation mode
+* Simulated register map
+* Simulated configuration responses
+* Simulated health packets
+
+Follow the same approval workflow as Phase 1.

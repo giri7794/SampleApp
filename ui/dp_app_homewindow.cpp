@@ -6,6 +6,7 @@
 #include "dp_app_homewindow.h"
 #include "ui_dp_app_homewindow.h"
 #include "dp_app_aboutpage.h"
+#include "dp_app_adminpage.h"
 
 #include <QTimer>
 #include <QDateTime>
@@ -57,6 +58,15 @@ HomeWindow::HomeWindow(const QString &username, QWidget *parent)
     , m_navCount(0)
 {
     m_ui->setupUi(this);
+
+    /* Replace placeholder at stkPages[0] with the live AdminPage. */
+    {
+        AdminPage *adminPage = new AdminPage(this);
+        QWidget * const placeholder = m_ui->stkPages->widget(0);
+        m_ui->stkPages->removeWidget(placeholder);
+        placeholder->deleteLater();
+        m_ui->stkPages->insertWidget(0, adminPage);
+    }
 
     /* Add the About page as stkPages index 4 (beyond the 4 .ui placeholders). */
     m_aboutPage = new AboutPage(this);

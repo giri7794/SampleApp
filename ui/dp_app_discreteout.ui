@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DiscreteOutPage</class>
+ <widget class="QWidget" name="DiscreteOutPage">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>780</width><height>500</height></rect>
+  </property>
+  <layout class="QVBoxLayout" name="outerLayout">
+   <property name="leftMargin"><number>4</number></property><property name="topMargin"><number>4</number></property><property name="rightMargin"><number>4</number></property><property name="bottomMargin"><number>4</number></property>
+   <property name="spacing"><number>4</number></property>
+   <item>
+    <widget class="QSplitter" name="splitter">
+     <property name="orientation"><enum>Qt::Horizontal</enum></property>
+     <property name="childrenCollapsible"><bool>false</bool></property>
+     <widget class="QWidget" name="wgtList">
+      <property name="minimumSize"><size><width>200</width><height>0</height></size></property>
+      <layout class="QVBoxLayout" name="listLayout">
+       <property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+       <item>
+        <widget class="QTableView" name="tblParameters">
+         <property name="selectionMode"><enum>QAbstractItemView::SingleSelection</enum></property>
+         <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <property name="alternatingRowColors"><bool>true</bool></property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QScrollArea" name="scrProperties">
+      <property name="widgetResizable"><bool>true</bool></property>
+      <widget class="QWidget" name="scrollContents">
+       <property name="geometry"><rect><x>0</x><y>0</y><width>380</width><height>260</height></rect></property>
+       <layout class="QFormLayout" name="formLayout">
+        <property name="leftMargin"><number>8</number></property><property name="topMargin"><number>8</number></property><property name="rightMargin"><number>8</number></property><property name="bottomMargin"><number>8</number></property>
+        <property name="horizontalSpacing"><number>12</number></property>
+        <property name="verticalSpacing"><number>6</number></property>
+        <item row="0" column="0"><widget class="QLabel" name="labelParamId"><property name="text"><string>Parameter ID:</string></property></widget></item>
+        <item row="0" column="1"><widget class="QLabel" name="lblParameterId"><property name="text"><string>—</string></property></widget></item>
+        <item row="1" column="0"><widget class="QLabel" name="labelSeqNo"><property name="text"><string>Sequence No:</string></property></widget></item>
+        <item row="1" column="1"><widget class="QSpinBox" name="spbSequenceNo"><property name="minimum"><number>0</number></property><property name="maximum"><number>9999</number></property></widget></item>
+        <item row="2" column="0"><widget class="QLabel" name="labelParamName"><property name="text"><string>Parameter Name:</string></property></widget></item>
+        <item row="2" column="1"><widget class="QLineEdit" name="edtParameterName"><property name="maxLength"><number>20</number></property></widget></item>
+        <item row="3" column="0"><widget class="QLabel" name="labelEnableAddr"><property name="text"><string>Enable Reg Addr:</string></property></widget></item>
+        <item row="3" column="1"><widget class="QLineEdit" name="edtEnableRegAddr"><property name="maxLength"><number>4</number></property><property name="placeholderText"><string>0000</string></property></widget></item>
+        <item row="4" column="0"><widget class="QLabel" name="labelEnableBit"><property name="text"><string>Enable Bit:</string></property></widget></item>
+        <item row="4" column="1"><widget class="QSpinBox" name="spbEnableBit"><property name="minimum"><number>1</number></property><property name="maximum"><number>16</number></property></widget></item>
+        <item row="5" column="0"><widget class="QLabel" name="labelStatusAddr"><property name="text"><string>Status Reg Addr:</string></property></widget></item>
+        <item row="5" column="1"><widget class="QLineEdit" name="edtStatusRegAddr"><property name="maxLength"><number>4</number></property><property name="placeholderText"><string>0000</string></property></widget></item>
+        <item row="6" column="0"><widget class="QLabel" name="labelStatusBit"><property name="text"><string>Status Bit:</string></property></widget></item>
+        <item row="6" column="1"><widget class="QSpinBox" name="spbStatusBit"><property name="minimum"><number>1</number></property><property name="maximum"><number>16</number></property></widget></item>
+       </layout>
+      </widget>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="btnLayout">
+     <property name="spacing"><number>4</number></property>
+     <item><widget class="QPushButton" name="btnAdd"><property name="text"><string>Add</string></property></widget></item>
+     <item><widget class="QPushButton" name="btnDelete"><property name="text"><string>Delete</string></property></widget></item>
+     <item><widget class="QPushButton" name="btnDuplicate"><property name="text"><string>Duplicate</string></property></widget></item>
+     <item><spacer name="btnSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+     <item><widget class="QPushButton" name="btnSave"><property name="text"><string>Save</string></property></widget></item>
+     <item><widget class="QPushButton" name="btnLoad"><property name="text"><string>Load</string></property></widget></item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

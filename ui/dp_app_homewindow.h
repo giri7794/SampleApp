@@ -20,6 +20,7 @@ namespace Ui { class HomeWindow; }
 QT_END_NAMESPACE
 
 class AboutPage;
+class AdminPage;
 class QTimer;
 
 /**

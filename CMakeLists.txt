@@ -19,7 +19,7 @@ if(NOT DEFINED CMAKE_PREFIX_PATH)
     set(CMAKE_PREFIX_PATH "C:/Qt/6.10.2/mingw_64")
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Sql)
 
 # Include root so headers resolve as "common/...", "ui/...", "module/..."
 include_directories(
@@ -50,8 +50,26 @@ set(SOURCES
     # UI — about page
     ui/dp_app_aboutpage.h
     ui/dp_app_aboutpage.cpp
+
+    # Phase 5 — configuration database utility
+    module/configdb/dp_app_configdb.h
+    module/configdb/dp_app_configdb.cpp
+
+    # Phase 5 — administrator panel and config tabs
+    ui/dp_app_adminpage.h
+    ui/dp_app_adminpage.cpp
+    ui/dp_app_adcconfig.h
+    ui/dp_app_adcconfig.cpp
+    ui/dp_app_dacconfig.h
+    ui/dp_app_dacconfig.cpp
+    ui/dp_app_discreteout.h
+    ui/dp_app_discreteout.cpp
+    ui/dp_app_discretein.h
+    ui/dp_app_discretein.cpp
 )
+
+configure_file(${CMAKE_SOURCE_DIR}/settings.ini ${CMAKE_BINARY_DIR}/settings.ini COPYONLY)
 
 add_executable(${PROJECT_NAME} ${SOURCES})
 
-target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets)
+target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets Qt6::Sql)

@@ -47,8 +47,11 @@ public slots:
     void onLoadRequested(const QString &filePath);
 
 private:
-    /** @brief Opens filePath, creates tables, and refreshes all tab pages. */
+    /** @brief Opens filePath, creates tables, upgrades schema, saves summary, and refreshes all tab pages. */
     void openDatabase(const QString &filePath);
+
+    /** @brief Updates the footer bar with compatibility result, schema version, and timestamp. */
+    void updateFooter();
 
     Ui::AdminPage   *m_ui;
     AdcConfigPage   *m_adcPage;

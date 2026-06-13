@@ -67,6 +67,17 @@ static const S32BIT ERR_CHECKSUM         = -12;
 /** Response packet is malformed or contains an unexpected value. */
 static const S32BIT ERR_INVALID_RESPONSE = -13;
 
+/* --- Database Compatibility --------------------------------------------- */
+
+/** product_id or prod_type_id from the database does not match settings.ini. */
+static const S32BIT ERR_PRODUCT_MISMATCH = -14;
+
+/** app_maj_ver or app_min_ver from the database does not match settings.ini. */
+static const S32BIT ERR_VERSION_MISMATCH = -15;
+
+/** db_schema_version from the database does not match the current schema. */
+static const S32BIT ERR_SCHEMA_MISMATCH  = -16;
+
 /** @} */
 
 #endif /* DP_COMMON_ERRORCODE_H */

@@ -55,6 +55,9 @@ set(SOURCES
     module/configdb/dp_app_configdb.h
     module/configdb/dp_app_configdb.cpp
 
+    # Qt resources (SQL migration scripts, icons, etc.)
+    resources.qrc
+
     # Phase 5 — administrator panel and config tabs
     ui/dp_app_adminpage.h
     ui/dp_app_adminpage.cpp
@@ -69,6 +72,7 @@ set(SOURCES
 )
 
 configure_file(${CMAKE_SOURCE_DIR}/settings.ini ${CMAKE_BINARY_DIR}/settings.ini COPYONLY)
+configure_file(${CMAKE_SOURCE_DIR}/settings.ini ${CMAKE_BINARY_DIR}/Debug/settings.ini COPYONLY)
 
 add_executable(${PROJECT_NAME} ${SOURCES})
 

@@ -14,6 +14,7 @@
 
 #include <QCoreApplication>
 #include <QMessageBox>
+#include <QSettings>
 
 AdminPage::AdminPage(QWidget *parent)
     : QWidget(parent)
@@ -57,17 +58,52 @@ AdminPage::~AdminPage()
 
 void AdminPage::openDatabase(const QString &filePath)
 {
+    const QString appDir = QCoreApplication::applicationDirPath();
+
     if (ConfigDatabase::open(filePath) != ERR_SUCCESS) {
         QMessageBox::warning(this, QLatin1String("Database Error"),
             QString("Cannot open configuration file:\n%1").arg(filePath));
         return;
     }
+
     ConfigDatabase::createTables();
+    ConfigDatabase::upgradeSchema(appDir);
+    ConfigDatabase::saveSummary(appDir);
 
     m_adcPage->refreshFromDatabase();
     m_dacPage->refreshFromDatabase();
     m_discreteOutPage->refreshFromDatabase();
     m_discreteInPage->refreshFromDatabase();
+
+    updateFooter();
+}
+
+void AdminPage::updateFooter()
+{
+    const QString appDir = QCoreApplication::applicationDirPath();
+
+    /* Compatibility result */
+    const S32BIT result = ConfigDatabase::checkCompatibility(appDir);
+    if (result == ERR_SUCCESS) {
+        m_ui->lblCompatibilityValue->setText(QLatin1String("SUCCESS"));
+        m_ui->lblCompatibilityValue->setStyleSheet(
+            QLatin1String("color: green; font-weight: bold;"));
+    } else {
+        m_ui->lblCompatibilityValue->setText(QLatin1String("FAILURE"));
+        m_ui->lblCompatibilityValue->setStyleSheet(
+            QLatin1String("color: red; font-weight: bold;"));
+    }
+
+    /* Schema version from settings.ini */
+    QSettings cfg(appDir + QLatin1String("/settings.ini"), QSettings::IniFormat);
+    const QString schemaVer = cfg.value(QLatin1String("db_schema_version"),
+                                        QLatin1String(ConfigDatabase::CURRENT_SCHEMA_VERSION))
+                                 .toString();
+    m_ui->lblSchemaVersionValue->setText(schemaVer);
+
+    /* Timestamp from config_summary */
+    const QString ts = ConfigDatabase::summaryTimestamp();
+    m_ui->lblConfigInfoValue->setText(ts.isEmpty() ? QLatin1String("—") : ts);
 }
 
 /* ------------------------------------------------------------------ */

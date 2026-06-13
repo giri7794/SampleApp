@@ -8,12 +8,15 @@
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QSettings>
+#include <QDateTime>
+#include <QFile>
 
 /* ------------------------------------------------------------------ */
 /* Constants                                                           */
 /* ------------------------------------------------------------------ */
 
-const char * const ConfigDatabase::CONNECTION_NAME = "dp_cfg_db";
+const char * const ConfigDatabase::CONNECTION_NAME      = "dp_cfg_db";
+const char * const ConfigDatabase::CURRENT_SCHEMA_VERSION = "1.0";
 
 static const char * const CREATE_STMTS[] = {
 
@@ -64,6 +67,16 @@ static const char * const CREATE_STMTS[] = {
     "  parameter_name  VARCHAR(20) NOT NULL DEFAULT '',"
     "  status_reg_addr VARCHAR(4)  NOT NULL DEFAULT '0000',"
     "  status_bit      INTEGER     NOT NULL DEFAULT 1"
+    ")",
+
+    "CREATE TABLE IF NOT EXISTS config_summary ("
+    "  product_id        TEXT NOT NULL DEFAULT '',"
+    "  prod_type_id      TEXT NOT NULL DEFAULT '',"
+    "  app_maj_ver       TEXT NOT NULL DEFAULT '',"
+    "  app_min_ver       TEXT NOT NULL DEFAULT '',"
+    "  db_schema_version TEXT NOT NULL DEFAULT '',"
+    "  timestamp         TEXT NOT NULL DEFAULT '',"
+    "  summary_json      TEXT NOT NULL DEFAULT ''"
     ")"
 };
 
@@ -71,7 +84,7 @@ static constexpr int CREATE_STMT_COUNT =
     static_cast<int>(sizeof(CREATE_STMTS) / sizeof(CREATE_STMTS[0]));
 
 /* ------------------------------------------------------------------ */
-/* ConfigDatabase                                                      */
+/* ConfigDatabase — connection lifecycle                               */
 /* ------------------------------------------------------------------ */
 
 S32BIT ConfigDatabase::open(const QString &filePath)
@@ -143,4 +156,182 @@ bool ConfigDatabase::isOpen()
     const QSqlDatabase db =
         QSqlDatabase::database(QLatin1String(CONNECTION_NAME), false);
     return db.isOpen();
+}
+
+/* ------------------------------------------------------------------ */
+/* ConfigDatabase — schema version management                          */
+/* ------------------------------------------------------------------ */
+
+S32BIT ConfigDatabase::saveSummary(const QString &appDirPath)
+{
+    QSqlDatabase db =
+        QSqlDatabase::database(QLatin1String(CONNECTION_NAME));
+    if (!db.isOpen()) { return ERR_FAILURE; }
+
+    /* Read identity fields from settings.ini. */
+    QSettings cfg(appDirPath + QLatin1String("/settings.ini"),
+                  QSettings::IniFormat);
+    const QString productId  = cfg.value(QLatin1String("product_id"),
+                                         QLatin1String("")).toString();
+    const QString prodTypeId = cfg.value(QLatin1String("prod_type_id"),
+                                         QLatin1String("")).toString();
+    const QString appMajVer  = cfg.value(QLatin1String("app_maj_ver"),
+                                         QLatin1String("")).toString();
+    const QString appMinVer  = cfg.value(QLatin1String("app_min_ver"),
+                                         QLatin1String("")).toString();
+    const QString schemaVer  = cfg.value(QLatin1String("db_schema_version"),
+                                         QLatin1String(CURRENT_SCHEMA_VERSION)).toString();
+
+    /* Count rows in each config table. */
+    QSqlQuery q(db);
+
+    auto countRows = [&](const char *table) -> int {
+        const QString sql = QString(QLatin1String("SELECT COUNT(*) FROM %1")).arg(
+            QLatin1String(table));
+        if (q.exec(sql) && q.next()) { return q.value(0).toInt(); }
+        return 0;
+    };
+
+    const int adcCount = countRows("config_adc");
+    const int dacCount = countRows("config_dac");
+    const int doCount  = countRows("config_discrete_out");
+    const int diCount  = countRows("config_discrete_in");
+
+    /* Build summary JSON string. */
+    const QString json = QString(
+        QLatin1String("{\"schema_version\":\"%1\","
+                      "\"config_adc\":%2,"
+                      "\"config_dac\":%3,"
+                      "\"config_discrete_out\":%4,"
+                      "\"config_discrete_in\":%5}"))
+        .arg(schemaVer)
+        .arg(adcCount)
+        .arg(dacCount)
+        .arg(doCount)
+        .arg(diCount);
+
+    const QString ts = QDateTime::currentDateTime().toString(
+        QLatin1String("yyyy-MM-dd HH:mm:ss"));
+
+    /* Single-row: always DELETE then INSERT. */
+    if (!q.exec(QLatin1String("DELETE FROM config_summary"))) {
+        return ERR_FAILURE;
+    }
+
+    q.prepare(QLatin1String(
+        "INSERT INTO config_summary "
+        "(product_id,prod_type_id,app_maj_ver,app_min_ver,"
+        " db_schema_version,timestamp,summary_json) "
+        "VALUES (?,?,?,?,?,?,?)"));
+    q.addBindValue(productId);
+    q.addBindValue(prodTypeId);
+    q.addBindValue(appMajVer);
+    q.addBindValue(appMinVer);
+    q.addBindValue(schemaVer);
+    q.addBindValue(ts);
+    q.addBindValue(json);
+
+    if (!q.exec()) { return ERR_FAILURE; }
+
+    return ERR_SUCCESS;
+}
+
+S32BIT ConfigDatabase::checkCompatibility(const QString &appDirPath)
+{
+    const QSqlDatabase db =
+        QSqlDatabase::database(QLatin1String(CONNECTION_NAME), false);
+    if (!db.isOpen()) { return ERR_FAILURE; }
+
+    QSqlQuery q(db);
+    const bool hasRow = q.exec(QLatin1String(
+        "SELECT product_id,prod_type_id,app_maj_ver,app_min_ver,db_schema_version "
+        "FROM config_summary LIMIT 1")) && q.next();
+
+    if (!hasRow) {
+        /* New database — no row to compare against. */
+        return ERR_SUCCESS;
+    }
+
+    const QString dbProductId  = q.value(0).toString();
+    const QString dbProdTypeId = q.value(1).toString();
+    const QString dbAppMajVer  = q.value(2).toString();
+    const QString dbAppMinVer  = q.value(3).toString();
+    const QString dbSchemaVer  = q.value(4).toString();
+
+    QSettings cfg(appDirPath + QLatin1String("/settings.ini"),
+                  QSettings::IniFormat);
+
+    /* Priority: product → version → schema. */
+    if (dbProductId  != cfg.value(QLatin1String("product_id"),   QLatin1String("")).toString() ||
+        dbProdTypeId != cfg.value(QLatin1String("prod_type_id"), QLatin1String("")).toString()) {
+        return ERR_PRODUCT_MISMATCH;
+    }
+
+    if (dbAppMajVer != cfg.value(QLatin1String("app_maj_ver"), QLatin1String("")).toString() ||
+        dbAppMinVer != cfg.value(QLatin1String("app_min_ver"), QLatin1String("")).toString()) {
+        return ERR_VERSION_MISMATCH;
+    }
+
+    if (dbSchemaVer != QLatin1String(CURRENT_SCHEMA_VERSION)) {
+        return ERR_SCHEMA_MISMATCH;
+    }
+
+    return ERR_SUCCESS;
+}
+
+S32BIT ConfigDatabase::upgradeSchema(const QString &appDirPath)
+{
+    QSqlDatabase db =
+        QSqlDatabase::database(QLatin1String(CONNECTION_NAME));
+    if (!db.isOpen()) { return ERR_FAILURE; }
+
+    /* Read stored schema version. */
+    QSqlQuery q(db);
+    QString dbSchemaVer;
+    if (q.exec(QLatin1String(
+            "SELECT db_schema_version FROM config_summary LIMIT 1")) && q.next()) {
+        dbSchemaVer = q.value(0).toString();
+    }
+
+    /* No row (new DB) or already at current version — no migration needed. */
+    if (dbSchemaVer.isEmpty() ||
+        dbSchemaVer == QLatin1String(CURRENT_SCHEMA_VERSION)) {
+        return ERR_SUCCESS;
+    }
+
+    /* Apply sequential migration scripts from Qt resources. */
+    static const char * const MIGRATION_PATHS[] = {
+        ":/dbScript/migration_1_0_to_1_1.sql",
+    };
+    static constexpr int MIGRATION_COUNT =
+        static_cast<int>(sizeof(MIGRATION_PATHS) / sizeof(MIGRATION_PATHS[0]));
+
+    for (int i = 0; i < MIGRATION_COUNT; ++i) {
+        QFile f(QLatin1String(MIGRATION_PATHS[i]));
+        if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            continue; /* script not yet defined — skip */
+        }
+        const QString sql = QString::fromUtf8(f.readAll()).trimmed();
+        f.close();
+        if (!sql.isEmpty() && !q.exec(sql)) {
+            return ERR_FAILURE;
+        }
+    }
+
+    Q_UNUSED(appDirPath);
+    return ERR_SUCCESS;
+}
+
+QString ConfigDatabase::summaryTimestamp()
+{
+    const QSqlDatabase db =
+        QSqlDatabase::database(QLatin1String(CONNECTION_NAME), false);
+    if (!db.isOpen()) { return QString(); }
+
+    QSqlQuery q(db);
+    if (q.exec(QLatin1String("SELECT timestamp FROM config_summary LIMIT 1")) &&
+        q.next()) {
+        return q.value(0).toString();
+    }
+    return QString();
 }

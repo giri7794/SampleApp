@@ -25,7 +25,7 @@ class DiscreteInPage : public QWidget
     Q_OBJECT
 
 public:
-    explicit DiscreteInPage(QWidget *parent = nullptr);
+    explicit DiscreteInPage(const QString &username, QWidget *parent = nullptr);
     ~DiscreteInPage();
 
     /** @brief Reload the table model from the open database. */
@@ -53,6 +53,7 @@ private:
     Ui::DiscreteInPage *m_ui;
     QSqlTableModel     *m_model;
     int                 m_currentRow;
+    QString             m_username;
 };
 
 #endif /* DP_APP_DISCRETEIN_H */

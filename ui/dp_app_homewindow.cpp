@@ -8,10 +8,14 @@
 #include "dp_app_aboutpage.h"
 #include "dp_app_adminpage.h"
 
+#include "module/logging/dp_wrp_loggingpro.h"
+
 #include <QTimer>
 #include <QListWidgetItem>
 #include <QApplication>
 #include <QStyle>
+#include <QCloseEvent>
+#include <string>
 
 /* ------------------------------------------------------------------ */
 /* Navigation table                                                    */
@@ -60,7 +64,7 @@ HomeWindow::HomeWindow(const QString &username, QWidget *parent)
 
     /* Replace placeholder at stkPages[0] with the live AdminPage. */
     {
-        AdminPage *adminPage = new AdminPage(this);
+        AdminPage *adminPage = new AdminPage(m_username, this);
         QWidget * const placeholder = m_ui->stkPages->widget(0);
         m_ui->stkPages->removeWidget(placeholder);
         placeholder->deleteLater();
@@ -98,6 +102,13 @@ HomeWindow::HomeWindow(const QString &username, QWidget *parent)
 HomeWindow::~HomeWindow()
 {
     delete m_ui;
+}
+
+void HomeWindow::closeEvent(QCloseEvent *event)
+{
+    const std::string un = m_username.toStdString();
+    LogAction(un.c_str(), "Application", "Logout", "SUCCESS");
+    event->accept();
 }
 
 /* ------------------------------------------------------------------ */
@@ -157,6 +168,9 @@ void HomeWindow::onPageChanged(int row)
         return;
     }
     m_ui->stkPages->setCurrentIndex(m_navPageMap[row]);
+    const std::string un = m_username.toStdString();
+    LogAction(un.c_str(), "Navigation",
+              NAV_ENTRIES[m_navEntryMap[row]].label, "SUCCESS");
 }
 
 void HomeWindow::onTimerTick()

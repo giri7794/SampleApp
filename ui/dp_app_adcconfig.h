@@ -29,7 +29,7 @@ class AdcConfigPage : public QWidget
     Q_OBJECT
 
 public:
-    explicit AdcConfigPage(QWidget *parent = nullptr);
+    explicit AdcConfigPage(const QString &username, QWidget *parent = nullptr);
     ~AdcConfigPage();
 
     /** @brief (Re)creates the model from the currently open database connection. */
@@ -57,6 +57,7 @@ private:
     Ui::AdcConfigPage *m_ui;
     QSqlTableModel    *m_model;
     int                m_currentRow;
+    QString            m_username;
 };
 
 #endif /* DP_APP_ADCCONFIG_H */

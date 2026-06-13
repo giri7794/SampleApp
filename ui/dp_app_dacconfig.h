@@ -25,7 +25,7 @@ class DacConfigPage : public QWidget
     Q_OBJECT
 
 public:
-    explicit DacConfigPage(QWidget *parent = nullptr);
+    explicit DacConfigPage(const QString &username, QWidget *parent = nullptr);
     ~DacConfigPage();
 
     void refreshFromDatabase();
@@ -51,6 +51,7 @@ private:
     Ui::DacConfigPage *m_ui;
     QSqlTableModel    *m_model;
     int                m_currentRow;
+    QString            m_username;
 };
 
 #endif /* DP_APP_DACCONFIG_H */

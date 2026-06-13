@@ -4,6 +4,7 @@
  */
 
 #include "dp_app_configdb.h"
+#include "module/logging/dp_wrp_loggingpro.h"
 
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -93,6 +94,7 @@ S32BIT ConfigDatabase::open(const QString &filePath)
         QLatin1String("QSQLITE"), QLatin1String(CONNECTION_NAME));
     db.setDatabaseName(filePath);
     if (!db.open()) {
+        LogError("Database", "ConfigDatabase::open", ERR_FAILURE);
         return ERR_FAILURE;
     }
     return ERR_SUCCESS;
@@ -123,6 +125,7 @@ S32BIT ConfigDatabase::createTables()
     QSqlQuery q(db);
     for (int i = 0; i < CREATE_STMT_COUNT; ++i) {
         if (!q.exec(QLatin1String(CREATE_STMTS[i]))) {
+            LogError("Database", "ConfigDatabase::createTables", ERR_FAILURE);
             return ERR_FAILURE;
         }
     }
@@ -215,6 +218,7 @@ S32BIT ConfigDatabase::saveSummary(const QString &appDirPath)
 
     /* Single-row: always DELETE then INSERT. */
     if (!q.exec(QLatin1String("DELETE FROM config_summary"))) {
+        LogError("Database", "ConfigDatabase::saveSummary", ERR_FAILURE);
         return ERR_FAILURE;
     }
 
@@ -231,7 +235,10 @@ S32BIT ConfigDatabase::saveSummary(const QString &appDirPath)
     q.addBindValue(ts);
     q.addBindValue(json);
 
-    if (!q.exec()) { return ERR_FAILURE; }
+    if (!q.exec()) {
+        LogError("Database", "ConfigDatabase::saveSummary", ERR_FAILURE);
+        return ERR_FAILURE;
+    }
 
     return ERR_SUCCESS;
 }
@@ -314,6 +321,7 @@ S32BIT ConfigDatabase::upgradeSchema(const QString &appDirPath)
         const QString sql = QString::fromUtf8(f.readAll()).trimmed();
         f.close();
         if (!sql.isEmpty() && !q.exec(sql)) {
+            LogError("Database", "ConfigDatabase::upgradeSchema", ERR_FAILURE);
             return ERR_FAILURE;
         }
     }

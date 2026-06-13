@@ -33,7 +33,7 @@ class AdminPage : public QWidget
 
 public:
     /** @brief Constructs the admin panel and opens the default configuration database. */
-    explicit AdminPage(QWidget *parent = nullptr);
+    explicit AdminPage(const QString &username, QWidget *parent = nullptr);
 
     /** @brief Destructor. Closes the database connection. */
     ~AdminPage();
@@ -58,6 +58,7 @@ private:
     DacConfigPage   *m_dacPage;
     DiscreteOutPage *m_discreteOutPage;
     DiscreteInPage  *m_discreteInPage;
+    QString          m_username;
 };
 
 #endif /* DP_APP_ADMINPAGE_H */

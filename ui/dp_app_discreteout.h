@@ -25,7 +25,7 @@ class DiscreteOutPage : public QWidget
     Q_OBJECT
 
 public:
-    explicit DiscreteOutPage(QWidget *parent = nullptr);
+    explicit DiscreteOutPage(const QString &username, QWidget *parent = nullptr);
     ~DiscreteOutPage();
 
     /** @brief Reload the table model from the open database. */
@@ -53,6 +53,7 @@ private:
     Ui::DiscreteOutPage *m_ui;
     QSqlTableModel      *m_model;
     int                  m_currentRow;
+    QString              m_username;
 };
 
 #endif /* DP_APP_DISCRETEOUT_H */

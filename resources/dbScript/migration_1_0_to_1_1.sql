@@ -1,0 +1,3 @@
+-- migration_1_0_to_1_1.sql
+-- Placeholder: no schema changes defined for this migration step.
+-- Future table/column additions shall be added here.

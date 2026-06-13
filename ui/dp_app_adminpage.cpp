@@ -12,17 +12,21 @@
 #include "dp_app_discretein.h"
 #include "module/configdb/dp_app_configdb.h"
 
+#include "module/logging/dp_wrp_loggingpro.h"
+
 #include <QCoreApplication>
 #include <QMessageBox>
 #include <QSettings>
+#include <string>
 
-AdminPage::AdminPage(QWidget *parent)
+AdminPage::AdminPage(const QString &username, QWidget *parent)
     : QWidget(parent)
     , m_ui(new Ui::AdminPage)
-    , m_adcPage(new AdcConfigPage(this))
-    , m_dacPage(new DacConfigPage(this))
-    , m_discreteOutPage(new DiscreteOutPage(this))
-    , m_discreteInPage(new DiscreteInPage(this))
+    , m_adcPage(new AdcConfigPage(username, this))
+    , m_dacPage(new DacConfigPage(username, this))
+    , m_discreteOutPage(new DiscreteOutPage(username, this))
+    , m_discreteInPage(new DiscreteInPage(username, this))
+    , m_username(username)
 {
     m_ui->setupUi(this);
 
@@ -61,6 +65,7 @@ void AdminPage::openDatabase(const QString &filePath)
     const QString appDir = QCoreApplication::applicationDirPath();
 
     if (ConfigDatabase::open(filePath) != ERR_SUCCESS) {
+        LogError("Database", "AdminPage::openDatabase", ERR_FAILURE);
         QMessageBox::warning(this, QLatin1String("Database Error"),
             QString("Cannot open configuration file:\n%1").arg(filePath));
         return;
@@ -114,4 +119,7 @@ void AdminPage::onLoadRequested(const QString &filePath)
 {
     ConfigDatabase::close();
     openDatabase(filePath);
+    const std::string un = m_username.toStdString();
+    const char * const status = ConfigDatabase::isOpen() ? "SUCCESS" : "FAILURE";
+    LogAction(un.c_str(), "Administrator", "Load Configuration", status);
 }

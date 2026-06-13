@@ -17,17 +17,22 @@
 #include <QFileDialog>
 #include <QRegularExpressionValidator>
 
+#include "module/logging/dp_wrp_loggingpro.h"
+
+#include <string>
+
 static const char * const TABLE_NAME = "config_adc";
 
 /* ------------------------------------------------------------------ */
 /* Construction / destruction                                          */
 /* ------------------------------------------------------------------ */
 
-AdcConfigPage::AdcConfigPage(QWidget *parent)
+AdcConfigPage::AdcConfigPage(const QString &username, QWidget *parent)
     : QWidget(parent)
     , m_ui(new Ui::AdcConfigPage)
     , m_model(nullptr)
     , m_currentRow(-1)
+    , m_username(username)
 {
     m_ui->setupUi(this);
     setupHexValidators();
@@ -241,6 +246,7 @@ void AdcConfigPage::onAddClicked()
 {
     if (!ConfigDatabase::isOpen()) { return; }
 
+    const std::string un = m_username.toStdString();
     QSqlDatabase db = QSqlDatabase::database(QLatin1String(ConfigDatabase::CONNECTION_NAME));
     QSqlQuery q(db);
     if (!q.exec(QLatin1String(
@@ -250,10 +256,13 @@ void AdcConfigPage::onAddClicked()
         " interlock_status_bit,bypass_reg_addr,bypass_bit,"
         " interlock_reset_reg_addr,reset_bit) "
         "VALUES (1,'','',0.0,0.0,'x','0000','0000','0000',1,'0000',1,'0000',1)"))) {
+        LogError("Database", "AdcConfigPage::onAddClicked", ERR_FAILURE);
+        LogAction(un.c_str(), "Administrator", "Add Parameter", "FAILURE");
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to add new parameter."));
         return;
     }
+    LogAction(un.c_str(), "Administrator", "Add Parameter", "SUCCESS");
     const int newId = q.lastInsertId().toInt();
     m_model->select();
     for (int i = 0; i < m_model->rowCount(); ++i) {
@@ -278,15 +287,19 @@ void AdcConfigPage::onDeleteClicked()
             QString("Delete '%1' (ID: %2)?").arg(name).arg(paramId))
         != QMessageBox::Yes) { return; }
 
+    const std::string un = m_username.toStdString();
     QSqlDatabase db = QSqlDatabase::database(QLatin1String(ConfigDatabase::CONNECTION_NAME));
     QSqlQuery q(db);
     q.prepare(QLatin1String("DELETE FROM config_adc WHERE parameter_id=?"));
     q.addBindValue(paramId);
     if (!q.exec()) {
+        LogError("Database", "AdcConfigPage::onDeleteClicked", ERR_FAILURE);
+        LogAction(un.c_str(), "Administrator", "Delete Parameter", "FAILURE");
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to delete parameter."));
         return;
     }
+    LogAction(un.c_str(), "Administrator", "Delete Parameter", "SUCCESS");
     m_model->select();
     m_currentRow = -1;
     clearEditor();
@@ -326,11 +339,15 @@ void AdcConfigPage::onDuplicateClicked()
     q.addBindValue(rec.value("interlock_reset_reg_addr"));
     q.addBindValue(rec.value("reset_bit"));
 
+    const std::string un = m_username.toStdString();
     if (!q.exec()) {
+        LogError("Database", "AdcConfigPage::onDuplicateClicked", ERR_FAILURE);
+        LogAction(un.c_str(), "Administrator", "Duplicate Parameter", "FAILURE");
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to duplicate parameter."));
         return;
     }
+    LogAction(un.c_str(), "Administrator", "Duplicate Parameter", "SUCCESS");
     const int newId = q.lastInsertId().toInt();
     m_model->select();
     for (int i = 0; i < m_model->rowCount(); ++i) {
@@ -379,11 +396,15 @@ void AdcConfigPage::onSaveClicked()
     q.addBindValue(m_ui->spbResetBit->value());
     q.addBindValue(paramId);
 
+    const std::string un = m_username.toStdString();
     if (!q.exec()) {
+        LogError("Database", "AdcConfigPage::onSaveClicked", ERR_FAILURE);
+        LogAction(un.c_str(), "Administrator", "Save Configuration", "FAILURE");
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to save parameter."));
         return;
     }
+    LogAction(un.c_str(), "Administrator", "Save Configuration", "SUCCESS");
 
     m_model->select();
     /* Re-select the same record after model reload. */

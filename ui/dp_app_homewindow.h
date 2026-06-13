@@ -22,6 +22,7 @@ QT_END_NAMESPACE
 class AboutPage;
 class AdminPage;
 class QTimer;
+class QCloseEvent;
 
 /**
  * @class HomeWindow
@@ -50,6 +51,10 @@ public:
 
     /** @brief Destructor. */
     ~HomeWindow();
+
+protected:
+    /** @brief Logs logout and allows the close event to proceed. */
+    void closeEvent(QCloseEvent *event) override;
 
 private slots:
     /** @brief Toggles sidebar between expanded (160 px) and folded (48 px). */

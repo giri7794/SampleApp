@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.14)
 
 project(ModulatorApp CXX)
 
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -29,6 +29,10 @@ include_directories(
 
 set(SOURCES
     main.cpp
+
+    # Logging framework (Phase 5.6)
+    module/logging/dp_wrp_loggingpro.h
+    module/logging/dp_wrp_logging.cpp
 
     # Common infrastructure
     common/Checksum.cpp

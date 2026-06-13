@@ -17,13 +17,18 @@
 #include <QFileDialog>
 #include <QRegularExpressionValidator>
 
+#include "module/logging/dp_wrp_loggingpro.h"
+
+#include <string>
+
 static const char * const TABLE_NAME = "config_discrete_in";
 
-DiscreteInPage::DiscreteInPage(QWidget *parent)
+DiscreteInPage::DiscreteInPage(const QString &username, QWidget *parent)
     : QWidget(parent)
     , m_ui(new Ui::DiscreteInPage)
     , m_model(nullptr)
     , m_currentRow(-1)
+    , m_username(username)
 {
     m_ui->setupUi(this);
     setupHexValidators();
@@ -170,15 +175,19 @@ void DiscreteInPage::onSelectionChanged(const QModelIndex &current, const QModel
 void DiscreteInPage::onAddClicked()
 {
     if (!ConfigDatabase::isOpen()) { return; }
+    const std::string un = m_username.toStdString();
     QSqlDatabase db = QSqlDatabase::database(QLatin1String(ConfigDatabase::CONNECTION_NAME));
     QSqlQuery q(db);
     if (!q.exec(QLatin1String(
         "INSERT INTO config_discrete_in "
         "(sequence_no,parameter_name,status_reg_addr,status_bit) "
         "VALUES (1,'','0000',1)"))) {
+        LogError("Database", "DiscreteInPage::onAddClicked", ERR_FAILURE);
+        LogAction(un.c_str(), "Administrator", "Add Parameter", "FAILURE");
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to add new parameter.")); return;
     }
+    LogAction(un.c_str(), "Administrator", "Add Parameter", "SUCCESS");
     const int newId = q.lastInsertId().toInt();
     m_model->select();
     for (int i = 0; i < m_model->rowCount(); ++i) {
@@ -200,14 +209,18 @@ void DiscreteInPage::onDeleteClicked()
     if (QMessageBox::question(this, QLatin1String("Confirm Delete"),
             QString("Delete '%1' (ID: %2)?").arg(name).arg(paramId))
         != QMessageBox::Yes) { return; }
+    const std::string un = m_username.toStdString();
     QSqlDatabase db = QSqlDatabase::database(QLatin1String(ConfigDatabase::CONNECTION_NAME));
     QSqlQuery q(db);
     q.prepare(QLatin1String("DELETE FROM config_discrete_in WHERE parameter_id=?"));
     q.addBindValue(paramId);
     if (!q.exec()) {
+        LogError("Database", "DiscreteInPage::onDeleteClicked", ERR_FAILURE);
+        LogAction(un.c_str(), "Administrator", "Delete Parameter", "FAILURE");
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to delete parameter.")); return;
     }
+    LogAction(un.c_str(), "Administrator", "Delete Parameter", "SUCCESS");
     m_model->select();
     m_currentRow = -1;
     clearEditor();
@@ -231,10 +244,14 @@ void DiscreteInPage::onDuplicateClicked()
     q.addBindValue(copiedName);
     q.addBindValue(rec.value("status_reg_addr"));
     q.addBindValue(rec.value("status_bit"));
+    const std::string un = m_username.toStdString();
     if (!q.exec()) {
+        LogError("Database", "DiscreteInPage::onDuplicateClicked", ERR_FAILURE);
+        LogAction(un.c_str(), "Administrator", "Duplicate Parameter", "FAILURE");
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to duplicate parameter.")); return;
     }
+    LogAction(un.c_str(), "Administrator", "Duplicate Parameter", "SUCCESS");
     const int newId = q.lastInsertId().toInt();
     m_model->select();
     for (int i = 0; i < m_model->rowCount(); ++i) {
@@ -265,10 +282,14 @@ void DiscreteInPage::onSaveClicked()
     q.addBindValue(m_ui->edtStatusRegAddr->text().toUpper());
     q.addBindValue(m_ui->spbStatusBit->value());
     q.addBindValue(paramId);
+    const std::string un = m_username.toStdString();
     if (!q.exec()) {
+        LogError("Database", "DiscreteInPage::onSaveClicked", ERR_FAILURE);
+        LogAction(un.c_str(), "Administrator", "Save Configuration", "FAILURE");
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to save parameter.")); return;
     }
+    LogAction(un.c_str(), "Administrator", "Save Configuration", "SUCCESS");
     m_model->select();
     for (int i = 0; i < m_model->rowCount(); ++i) {
         if (m_model->record(i).value("parameter_id").toInt() == paramId) {

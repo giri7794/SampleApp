@@ -8,6 +8,10 @@
 
 #include <QApplication>
 
+#include "module/logging/dp_wrp_loggingpro.h"
+
+#include <string>
+
 /* ------------------------------------------------------------------ */
 /* Hardcoded credentials                                               */
 /* Future: replace with config file or database lookup.                */
@@ -78,14 +82,18 @@ void LoginWindow::onLoginClicked()
     const QString username = m_ui->cmbUsername->currentText();
     const QString password = m_ui->edtPassword->text();
 
+    const std::string un = username.toStdString();
+
     if (validateCredentials(username, password)) {
         m_ui->lblError->setVisible(false);
+        LogAction(un.c_str(), "Authentication", "Login", "SUCCESS");
         emit sigLoginSucceeded(username);
     } else {
         m_ui->edtPassword->clear();
         m_ui->edtPassword->setFocus();
         m_ui->lblError->setText(QLatin1String("Authentication failed. Invalid credentials."));
         m_ui->lblError->setVisible(true);
+        LogAction(un.c_str(), "Authentication", "Login", "FAILURE");
     }
 }
 

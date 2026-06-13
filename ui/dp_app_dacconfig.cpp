@@ -17,13 +17,18 @@
 #include <QFileDialog>
 #include <QRegularExpressionValidator>
 
+#include "module/logging/dp_wrp_loggingpro.h"
+
+#include <string>
+
 static const char * const TABLE_NAME = "config_dac";
 
-DacConfigPage::DacConfigPage(QWidget *parent)
+DacConfigPage::DacConfigPage(const QString &username, QWidget *parent)
     : QWidget(parent)
     , m_ui(new Ui::DacConfigPage)
     , m_model(nullptr)
     , m_currentRow(-1)
+    , m_username(username)
 {
     m_ui->setupUi(this);
     setupHexValidators();
@@ -199,6 +204,7 @@ void DacConfigPage::onSelectionChanged(const QModelIndex &current, const QModelI
 void DacConfigPage::onAddClicked()
 {
     if (!ConfigDatabase::isOpen()) { return; }
+    const std::string un = m_username.toStdString();
     QSqlDatabase db = QSqlDatabase::database(QLatin1String(ConfigDatabase::CONNECTION_NAME));
     QSqlQuery q(db);
     if (!q.exec(QLatin1String(
@@ -206,9 +212,12 @@ void DacConfigPage::onAddClicked()
         "(sequence_no,parameter_name,unit,minimum,maximum,eu_expression,"
         " set_value_reg_addr,dac_enable_reg_addr,dac_enable_bit) "
         "VALUES (1,'','',0.0,0.0,'x','0000','0000',1)"))) {
+        LogError("Database", "DacConfigPage::onAddClicked", ERR_FAILURE);
+        LogAction(un.c_str(), "Administrator", "Add Parameter", "FAILURE");
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to add new parameter.")); return;
     }
+    LogAction(un.c_str(), "Administrator", "Add Parameter", "SUCCESS");
     const int newId = q.lastInsertId().toInt();
     m_model->select();
     for (int i = 0; i < m_model->rowCount(); ++i) {
@@ -230,14 +239,18 @@ void DacConfigPage::onDeleteClicked()
     if (QMessageBox::question(this, QLatin1String("Confirm Delete"),
             QString("Delete '%1' (ID: %2)?").arg(name).arg(paramId))
         != QMessageBox::Yes) { return; }
+    const std::string un = m_username.toStdString();
     QSqlDatabase db = QSqlDatabase::database(QLatin1String(ConfigDatabase::CONNECTION_NAME));
     QSqlQuery q(db);
     q.prepare(QLatin1String("DELETE FROM config_dac WHERE parameter_id=?"));
     q.addBindValue(paramId);
     if (!q.exec()) {
+        LogError("Database", "DacConfigPage::onDeleteClicked", ERR_FAILURE);
+        LogAction(un.c_str(), "Administrator", "Delete Parameter", "FAILURE");
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to delete parameter.")); return;
     }
+    LogAction(un.c_str(), "Administrator", "Delete Parameter", "SUCCESS");
     m_model->select();
     m_currentRow = -1;
     clearEditor();
@@ -267,10 +280,14 @@ void DacConfigPage::onDuplicateClicked()
     q.addBindValue(rec.value("set_value_reg_addr"));
     q.addBindValue(rec.value("dac_enable_reg_addr"));
     q.addBindValue(rec.value("dac_enable_bit"));
+    const std::string un = m_username.toStdString();
     if (!q.exec()) {
+        LogError("Database", "DacConfigPage::onDuplicateClicked", ERR_FAILURE);
+        LogAction(un.c_str(), "Administrator", "Duplicate Parameter", "FAILURE");
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to duplicate parameter.")); return;
     }
+    LogAction(un.c_str(), "Administrator", "Duplicate Parameter", "SUCCESS");
     const int newId = q.lastInsertId().toInt();
     m_model->select();
     for (int i = 0; i < m_model->rowCount(); ++i) {
@@ -307,10 +324,14 @@ void DacConfigPage::onSaveClicked()
     q.addBindValue(m_ui->edtDacEnableRegAddr->text().toUpper());
     q.addBindValue(m_ui->spbDacEnableBit->value());
     q.addBindValue(paramId);
+    const std::string un = m_username.toStdString();
     if (!q.exec()) {
+        LogError("Database", "DacConfigPage::onSaveClicked", ERR_FAILURE);
+        LogAction(un.c_str(), "Administrator", "Save Configuration", "FAILURE");
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to save parameter.")); return;
     }
+    LogAction(un.c_str(), "Administrator", "Save Configuration", "SUCCESS");
     m_model->select();
     for (int i = 0; i < m_model->rowCount(); ++i) {
         if (m_model->record(i).value("parameter_id").toInt() == paramId) {

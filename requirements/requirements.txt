@@ -279,3 +279,1014 @@ Before generating UI classes, provide:
 4. Signal-slot interaction diagram
 
 STOP and wait for approval.
+
+---
+
+PHASE 3
+PART 4
+NAVIGATION FRAMEWORK
+--------------------
+
+Objective:
+
+Implement a common application shell used by all pages.
+
+Layout:
+
++----------------------------------------------------+
+| Header                                              |
++----------------------------------------------------+
+| Navigation |               Content Area             |
+| Sidebar    |          (QStackedWidget)              |
++----------------------------------------------------+
+| Footer                                              |
++----------------------------------------------------+
+
+---
+
+## HEADER
+
+Components:
+
+1. Menu Button
+
+   * Hamburger icon
+   * Toggle navigation sidebar fold/unfold
+
+2. Page Header Title
+
+   * Dynamic
+   * Updated based on current page
+
+Examples:
+
+About Page: <Product ID>
+
+Configuration Page:
+Configuration
+
+Display Page:
+Display
+
+Debug Page:
+Debug
+
+Object Names:
+
+btnMenu
+lblPageHeader
+
+---
+
+## NAVIGATION SIDEBAR
+
+Type:
+
+QListWidget or equivalent navigation control.
+
+Menu Entries:
+
+1. Configuration
+2. Display
+3. Debug
+4. About
+
+Each item shall contain:
+
+* Icon
+* Text
+
+Folded State:
+
+* Show icons only
+* Hide menu text
+* Reduce sidebar width
+
+Expanded State:
+
+* Show icon and text
+* Restore sidebar width
+
+Object Name:
+
+lstNavigation
+
+---
+
+## CONTENT AREA
+
+Type:
+
+QStackedWidget
+
+Pages:
+
+pageConfiguration
+pageDisplay
+pageDebug
+pageAbout
+
+Navigation selection changes active page.
+
+Default Page:
+
+About
+
+---
+
+## FOOTER
+
+Left Section:
+
+Current Date
+Current Time
+Application Elapsed Time
+
+Format Example:
+
+2026-06-13 14:35:20
+Elapsed: 00:15:42
+
+Right Section:
+
+Logged-in User
+
+Examples:
+
+USER
+ADMIN
+
+Object Names:
+
+lblDate
+lblTime
+lblElapsedTime
+lblLoginUser
+
+---
+
+## SIGNAL SLOT REQUIREMENTS
+
+Menu Button:
+btnMenu.clicked()
+->
+ToggleSidebar()
+
+Navigation:
+lstNavigation.currentRowChanged()
+->
+SwitchPage()
+
+Timer:
+1-second timer
+->
+UpdateDateTime()
+->
+UpdateElapsedTime()
+
+---
+
+## APPLICATION FLOW
+
+Application Start
+->
+Authentication Window
+->
+Home Window
+->
+About Page (Default)
+
+Sidebar Navigation
+
+Configuration
+Display
+Debug
+About
+
+---
+
+## APPROVAL RULE
+
+Before implementation provide:
+
+1. UI class hierarchy
+2. Navigation architecture
+3. Widget hierarchy
+4. Object name list
+5. File list
+
+STOP and wait for approval.
+
+---
+
+PHASE 5
+ADMINISTRATOR PANEL
+-------------------
+
+Access Control:
+
+ADMIN role only.
+
+USER role shall not have access to this page.
+
+---
+
+## MENU
+
+Administrator
+
+---
+
+## SCREEN LAYOUT
+
+Administrator Page
+
+QTabWidget
+
+Tabs:
+
+1. ADC Configuration
+2. DAC Configuration
+3. Discrete Output Configuration
+4. Discrete Input Configuration
+
+All tabs shall follow a common Master-Detail architecture.
+
+---
+
+## COMMON LAYOUT
+
++-------------------------------------------------------------+
+| Parameter List | Parameter Properties                        |
+|                |                                             |
+| ID             | Editable Properties                         |
+| Seq No         |                                             |
+| Name           |                                             |
+|                |                                             |
++-------------------------------------------------------------+
+| Add | Delete | Duplicate | Save | Load                       |
++-------------------------------------------------------------+
+
+Left Panel:
+
+Parameter List
+
+Columns:
+
+* Parameter ID
+* Sequence Number
+* Parameter Name
+
+Right Panel:
+
+Property Editor
+
+Displays all properties of selected parameter.
+
+---
+
+TAB 1
+ADC CONFIGURATION
+-----------------
+
+Database Table:
+
+config_adc
+
+Parameter Fields:
+
+parameter_id
+
+* INTEGER
+* Auto Increment
+* Read Only
+
+sequence_no
+
+* INTEGER
+
+parameter_name
+
+* VARCHAR(20)
+
+unit
+
+* VARCHAR(10)
+
+minimum
+
+* DOUBLE
+
+maximum
+
+* DOUBLE
+
+eu_expression
+
+* VARCHAR(20)
+
+obs_value_reg_addr
+
+* HEX(4)
+
+err_value_reg_addr
+
+* HEX(4)
+
+interlock_reg_addr
+
+* HEX(4)
+
+interlock_status_bit
+
+* INTEGER (1-16)
+
+bypass_reg_addr
+
+* HEX(4)
+
+bypass_bit
+
+* INTEGER (1-16)
+
+interlock_reset_reg_addr
+
+* HEX(4)
+
+reset_bit
+
+* INTEGER (1-16)
+
+---
+
+TAB 2
+DAC CONFIGURATION
+-----------------
+
+Database Table:
+
+config_dac
+
+Parameter Fields:
+
+parameter_id
+
+* INTEGER
+* Auto Increment
+* Read Only
+
+sequence_no
+
+* INTEGER
+
+parameter_name
+
+* VARCHAR(20)
+
+unit
+
+* VARCHAR(10)
+
+minimum
+
+* DOUBLE
+
+maximum
+
+* DOUBLE
+
+eu_expression
+
+* VARCHAR(20)
+
+set_value_reg_addr
+
+* HEX(4)
+
+dac_enable_reg_addr
+
+* HEX(4)
+
+dac_enable_bit
+
+* INTEGER (1-16)
+
+---
+
+TAB 3
+DISCRETE OUTPUT CONFIGURATION
+-----------------------------
+
+Database Table:
+
+config_discrete_out
+
+Parameter Fields:
+
+parameter_id
+
+* INTEGER
+* Auto Increment
+* Read Only
+
+sequence_no
+
+* INTEGER
+
+parameter_name
+
+* VARCHAR(20)
+
+enable_reg_addr
+
+* HEX(4)
+
+enable_bit
+
+* INTEGER (1-16)
+
+status_reg_addr
+
+* HEX(4)
+
+status_bit
+
+* INTEGER (1-16)
+
+---
+
+TAB 4
+DISCRETE INPUT CONFIGURATION
+----------------------------
+
+Database Table:
+
+config_discrete_in
+
+Parameter Fields:
+
+parameter_id
+
+* INTEGER
+* Auto Increment
+* Read Only
+
+sequence_no
+
+* INTEGER
+
+parameter_name
+
+* VARCHAR(20)
+
+status_reg_addr
+
+* HEX(4)
+
+status_bit
+
+* INTEGER (1-16)
+
+---
+
+## BUTTONS
+
+Add
+
+* Create new parameter
+
+Delete
+
+* Delete selected parameter
+
+Duplicate
+
+* Clone selected parameter
+* Generate new Parameter ID
+
+Save
+
+* Save configuration database
+
+Load
+
+* Load configuration database
+
+---
+
+## CONFIGURATION STORAGE
+
+Storage Engine:
+
+SQLite
+
+File Extension:
+
+.cfg
+
+---
+
+## APPLICATION SETTINGS
+
+settings.ini
+
+product_id=DP-APP-1234
+prod_type_id=01
+app_maj_ver=0
+app_min_ver=01
+
+---
+
+## DATABASE FILE NAME
+
+Format:
+
+<product_id>*<prod_type_id>*<app_maj_ver>_<app_min_ver>.cfg
+
+Example:
+
+DP-APP-1234_01_0_01.cfg
+
+---
+
+## DATABASE TABLES
+
+config_adc
+
+config_dac
+
+config_discrete_out
+
+config_discrete_in
+
+---
+
+## VALIDATION RULES
+
+parameter_name
+
+* Mandatory
+* Maximum 20 characters
+
+unit
+
+* Maximum 10 characters
+
+sequence_no
+
+* Unique within table
+
+minimum <= maximum
+
+Register Address
+
+* Exactly 4 hexadecimal characters
+* Range: 0000 to FFFF
+
+Bit Position
+
+* Range: 1 to 16
+
+---
+
+## DATABASE BEHAVIOR
+
+Save:
+
+* Create database if not existing
+* Create tables if not existing
+* Replace existing records
+* Commit transaction
+
+Load:
+
+* Validate schema
+* Load all records
+* Sort by sequence_no
+* Populate UI
+
+---
+
+## ROLE RESTRICTIONS
+
+ADMIN
+
+* View
+* Edit
+* Add
+* Delete
+* Duplicate
+* Save
+* Load
+
+USER
+
+* No Access
+
+---
+
+## UI REQUIREMENTS
+
+Use model/view architecture where possible.
+
+Avoid large multi-column tables.
+
+Use Master-Detail Property Editor design for scalability and maintainability.
+
+Future fields shall be added without redesigning the screen.
+
+---
+
+## APPROVAL WORKFLOW
+
+Before implementation provide:
+
+1. UI Class Hierarchy
+2. Widget Hierarchy
+3. Database Schema
+4. CREATE TABLE Statements
+5. Validation Strategy
+6. File List
+7. Signal-Slot Architecture
+
+STOP and wait for approval.
+
+---
+
+PHASE 5 UPDATE
+SCHEMA VERSION MANAGEMENT
+-------------------------
+
+Add schema version support to configuration database.
+
+Purpose:
+
+* Database upgrade support
+* Backward compatibility validation
+* Future table/field migration support
+
+---
+
+## SETTINGS.INI
+
+Add:
+
+db_schema_version=1.0
+
+Example:
+
+product_id=DP-APP-1234
+prod_type_id=01
+app_maj_ver=0
+app_min_ver=01
+db_schema_version=1.0
+
+---
+
+## CONFIG_SUMMARY TABLE
+
+Additional Field:
+
+db_schema_version TEXT
+
+Updated Fields:
+
+product_id
+prod_type_id
+app_maj_ver
+app_min_ver
+db_schema_version
+timestamp
+summary_json
+
+---
+
+## SUMMARY JSON FORMAT
+
+Example:
+
+{
+"schema_version":"1.0",
+"config_adc":25,
+"config_dac":8,
+"config_discrete_out":12,
+"config_discrete_in":16
+}
+
+---
+
+## COMPATIBILITY VALIDATION
+
+Database Values
+
+vs
+
+settings.ini Values
+
+Compare:
+
+product_id
+prod_type_id
+app_maj_ver
+app_min_ver
+db_schema_version
+
+Compatibility Result:
+
+SUCCESS
+
+* All fields match
+
+FAILURE
+
+* Any field mismatch
+
+---
+
+## FUTURE MIGRATION SUPPORT
+
+Provide centralized API:
+
+CheckDatabaseCompatibility()
+
+Inputs:
+
+* Database
+* settings.ini
+
+Returns:
+
+ERR_SUCCESS
+ERR_VERSION_MISMATCH
+ERR_PRODUCT_MISMATCH
+ERR_SCHEMA_MISMATCH
+
+Provide centralized API:
+
+UpgradeDatabaseSchema()
+
+Behavior:
+
+* Detect older schema version
+* Apply migration scripts
+* Update db_schema_version
+* Update config_summary
+
+---
+
+## DATABASE SCRIPT STRUCTURE
+
+Resources/dbScript/
+
+create_database.sql
+
+migration_1_0_to_1_1.sql
+
+migration_1_1_to_1_2.sql
+
+migration_1_2_to_2_0.sql
+
+Future migrations shall be applied sequentially.
+
+---
+
+## ADMIN FOOTER
+
+Display:
+
+Product Compatibility :
+SUCCESS / FAILURE
+
+Schema Version :
+1.0
+
+Configuration Info :
+YYYY-MM-DD HH:MM:SS
+
+---
+
+PHASE 5
+PART 6
+LOGGING FRAMEWORK
+-----------------
+
+Module:
+
+module/logging
+
+Purpose:
+
+Generic application logging framework.
+
+Requirements:
+
+* Pure C++
+* No Qt classes
+* Platform independent where possible
+* Reusable across all modules
+* Thread-safe
+* Single logging instance for entire application
+
+---
+
+## LOG STORAGE LOCATION
+
+Root Directory:
+
+./Reports/
+
+Daily Directory Format:
+
+./Reports/<yyyy-MM-dd>/
+
+Example:
+
+./Reports/2026-06-13/
+
+Create directory automatically if not existing.
+
+---
+
+## LOG FILES
+
+ACTION LOG
+
+File Name:
+
+<PRODUCT_ID>*actions*<hhmmss>.log
+
+Example:
+
+DP-APP-1234_actions_142530.log
+
+Format:
+
+hh:mm:ss:zzz;<username>;<ui_module_name>;<user_action>;<action_status>
+
+Example:
+
+14:25:30:125;admin;Authentication;Login;SUCCESS
+
+14:26:11:412;admin;Administrator;Save Configuration;SUCCESS
+
+14:27:55:782;user;Administrator;Load Configuration;FAILURE
+
+---
+
+ERROR LOG
+
+File Name:
+
+<PRODUCT_ID>*error*<hhmmss>.log
+
+Example:
+
+DP-APP-1234_error_142530.log
+
+Format:
+
+hh:mm:ss:zzz;<module_name>;<function_name>;<return_value>
+
+Example:
+
+14:25:30:125;SerialPort;Open;-1001
+
+14:26:15:842;Database;LoadConfiguration;-2005
+
+---
+
+## LOGGING APIS
+
+InitializeLogging(
+const char* productId);
+
+ShutdownLogging();
+
+LogAction(
+const char* username,
+const char* uiModule,
+const char* action,
+const char* status);
+
+LogError(
+const char* module,
+const char* function,
+S32BIT returnValue);
+
+---
+
+## ACTION STATUS
+
+Allowed Values:
+
+SUCCESS
+FAILURE
+
+---
+
+## AUTOMATIC ERROR LOGGING
+
+All public APIs returning error codes shall log failures.
+
+Example:
+
+if (ERR_SUCCESS != status)
+{
+LogError(...);
+}
+
+---
+
+## ACTION LOGGING EVENTS
+
+Authentication
+
+* Login Success
+* Login Failure
+* Logout
+
+Navigation
+
+* Page Change
+
+Administrator
+
+* Add Parameter
+* Delete Parameter
+* Duplicate Parameter
+* Save Configuration
+* Load Configuration
+
+Communication
+
+* Connect
+* Disconnect
+
+Application
+
+* Startup
+* Shutdown
+
+Future modules shall use the same framework.
+
+---
+
+## FILE FORMAT
+
+Encoding:
+
+UTF-8
+
+Delimiter:
+
+Semicolon (;)
+
+One record per line.
+
+---
+
+## PERFORMANCE REQUIREMENTS
+
+* Open files once during initialization.
+* Keep file handles open.
+* Append records directly.
+* Flush periodically.
+* Flush during shutdown.
+* Do not open/close files per log entry.
+
+---
+
+## LOG RETENTION
+
+Each application execution creates:
+
+1 Action Log
+1 Error Log
+
+New execution shall generate new log files.
+
+Existing log files shall never be overwritten.
+
+---
+
+## OBJECTIVE
+
+Logging framework shall be independent of UI, database,
+communication, and hardware modules.
+
+Any future module shall be able to use the same APIs without modification.
+
+---
+
+## APPROVAL RULE
+
+Before implementation provide:
+
+1. Class Design
+2. Header File API
+3. Directory Creation Strategy
+4. Thread Safety Strategy
+5. Log File Naming Strategy
+6. Error Handling Strategy
+
+STOP and wait for approval.

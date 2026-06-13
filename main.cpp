@@ -1,7 +1,22 @@
-#include "common/Types.h"
-#include "common/ErrorCode.h"
+#include <QApplication>
 
-int main()
+#include "ui/dp_app_loginwindow.h"
+#include "ui/dp_app_homewindow.h"
+
+int main(int argc, char *argv[])
 {
-    return static_cast<int>(ERR_SUCCESS);
+    QApplication app(argc, argv);
+
+    LoginWindow loginWin;
+
+    QObject::connect(&loginWin, &LoginWindow::sigLoginSucceeded, [&loginWin]() {
+        HomeWindow *homeWin = new HomeWindow();
+        homeWin->setAttribute(Qt::WA_DeleteOnClose);
+        homeWin->show();
+        loginWin.close();
+    });
+
+    loginWin.show();
+
+    return app.exec();
 }

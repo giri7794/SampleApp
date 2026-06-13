@@ -6,14 +6,52 @@ set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Project root on the include path so headers resolve as
-# #include "common/Types.h", "module/serialport/...", etc.
-include_directories(${CMAKE_SOURCE_DIR})
+# Qt MOC / UIC / RCC automation
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
+
+# AUTOUIC searches for .ui files in the same directory as the source
+set(CMAKE_AUTOUIC_SEARCH_PATHS ${CMAKE_SOURCE_DIR}/ui)
+
+# Locate Qt6 — set prefix if not passed via -DCMAKE_PREFIX_PATH on the command line
+if(NOT DEFINED CMAKE_PREFIX_PATH)
+    set(CMAKE_PREFIX_PATH "C:/Qt/6.10.2/mingw_64")
+endif()
+
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+
+# Include root so headers resolve as "common/...", "ui/...", "module/..."
+include_directories(
+    ${CMAKE_SOURCE_DIR}
+    ${CMAKE_SOURCE_DIR}/ui
+)
 
 set(SOURCES
     main.cpp
+
+    # Common infrastructure
+    common/Checksum.cpp
+
+    # Serial port wrapper
     module/serialport/dp_wrp_serialport.cpp
+
+    # Communication module
     module/communication/dp_app_communication.cpp
+
+    # UI — authentication
+    ui/dp_app_loginwindow.h
+    ui/dp_app_loginwindow.cpp
+
+    # UI — home window
+    ui/dp_app_homewindow.h
+    ui/dp_app_homewindow.cpp
+
+    # UI — about page
+    ui/dp_app_aboutpage.h
+    ui/dp_app_aboutpage.cpp
 )
 
 add_executable(${PROJECT_NAME} ${SOURCES})
+
+target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets)

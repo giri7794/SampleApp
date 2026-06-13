@@ -151,3 +151,131 @@ Simulation Requirements:
 * Simulated health packets
 
 Follow the same approval workflow as Phase 1.
+
+---
+
+PHASE 3
+APPLICATION IMPLEMENTATION
+--------------------------
+
+Target:
+Qt 5.5.1 Widgets Application
+
+---
+
+PART 1
+AUTHENTICATION
+--------------
+
+Implement Authentication Window.
+
+Roles:
+
+1. USER
+   username=user
+   password=user
+
+2. ADMIN
+   username=admin
+   password=admin
+
+Application Startup:
+
+* Authentication window displayed first.
+* Default selected username = admin.
+* Password field shall be masked.
+* Login button.
+* Exit button.
+
+Authentication Source:
+
+* Credentials hardcoded for now.
+* Future implementation may use configuration file or database.
+
+Behavior:
+
+Successful Login:
+
+* Open Home Window.
+* Close Login Window.
+
+Failed Login:
+
+* Display authentication failure message.
+
+---
+
+PART 2
+ABOUT SCREEN
+------------
+
+Pre-Requisite:
+
+common/Checksum.h
+
+Checksum.h contains checksum utilities.
+
+About screen shall use CRC32 checksum.
+
+Display:
+
+Company Name
+Company Address
+Copyright Information
+Year Of Publish
+
+Product ID
+Product Version
+
+FPGA Type ID
+FPGA Firmware Version
+
+Application Version
+Application CRC32 Checksum
+
+Build Date
+Build Time
+
+CRC32 shall be obtained through functions defined in:
+
+common/Checksum.h
+
+---
+
+PART 3
+HOME SCREEN
+-----------
+
+Implement Home Window.
+
+Use:
+
+QStackedWidget
+
+Requirements:
+
+* Home window owns all application pages.
+* First page shall be About Page.
+* About page displayed immediately after successful authentication.
+* Future pages will be added to stacked widget architecture.
+
+Application Flow:
+
+Application Start
+->
+Authentication Window
+->
+Home Window
+->
+About Page (Default Page)
+
+Approval Required:
+
+Before generating UI classes, provide:
+
+1. Screen hierarchy
+2. Class hierarchy
+3. File list
+4. Signal-slot interaction diagram
+
+STOP and wait for approval.

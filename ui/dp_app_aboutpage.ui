@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>AboutPage</class>
+ <widget class="QWidget" name="AboutPage">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>600</width>
+    <height>460</height>
+   </rect>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="margin">
+    <number>24</number>
+   </property>
+   <property name="spacing">
+    <number>8</number>
+   </property>
+   <item>
+    <widget class="QLabel" name="lblTitle">
+     <property name="text">
+      <string>About</string>
+     </property>
+     <property name="styleSheet">
+      <string notr="true">font-size: 18px; font-weight: bold;</string>
+     </property>
+     <property name="alignment">
+      <set>Qt::AlignCenter</set>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QFrame" name="lineSeparator">
+     <property name="frameShape">
+      <enum>QFrame::HLine</enum>
+     </property>
+     <property name="frameShadow">
+      <enum>QFrame::Sunken</enum>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QFormLayout" name="formLayout">
+     <property name="horizontalSpacing">
+      <number>24</number>
+     </property>
+     <property name="verticalSpacing">
+      <number>6</number>
+     </property>
+     <item row="0" column="0">
+      <widget class="QLabel" name="labelCompanyName">
+       <property name="text"><string>Company Name:</string></property>
+      </widget>
+     </item>
+     <item row="0" column="1">
+      <widget class="QLabel" name="lblCompanyName">
+       <property name="text"><string/></property>
+      </widget>
+     </item>
+     <item row="1" column="0">
+      <widget class="QLabel" name="labelCompanyAddress">
+       <property name="text"><string>Company Address:</string></property>
+      </widget>
+     </item>
+     <item row="1" column="1">
+      <widget class="QLabel" name="lblCompanyAddress">
+       <property name="text"><string/></property>
+      </widget>
+     </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="labelCopyright">
+       <property name="text"><string>Copyright:</string></property>
+      </widget>
+     </item>
+     <item row="2" column="1">
+      <widget class="QLabel" name="lblCopyright">
+       <property name="text"><string/></property>
+      </widget>
+     </item>
+     <item row="3" column="0">
+      <widget class="QLabel" name="labelYearOfPublish">
+       <property name="text"><string>Year of Publish:</string></property>
+      </widget>
+     </item>
+     <item row="3" column="1">
+      <widget class="QLabel" name="lblYearOfPublish">
+       <property name="text"><string/></property>
+      </widget>
+     </item>
+     <item row="4" column="0">
+      <widget class="QFrame" name="lineSep1">
+       <property name="frameShape"><enum>QFrame::HLine</enum></property>
+       <property name="frameShadow"><enum>QFrame::Sunken</enum></property>
+      </widget>
+     </item>
+     <item row="4" column="1">
+      <widget class="QFrame" name="lineSep2">
+       <property name="frameShape"><enum>QFrame::HLine</enum></property>
+       <property name="frameShadow"><enum>QFrame::Sunken</enum></property>
+      </widget>
+     </item>
+     <item row="5" column="0">
+      <widget class="QLabel" name="labelProductId">
+       <property name="text"><string>Product ID:</string></property>
+      </widget>
+     </item>
+     <item row="5" column="1">
+      <widget class="QLabel" name="lblProductId">
+       <property name="text"><string/></property>
+      </widget>
+     </item>
+     <item row="6" column="0">
+      <widget class="QLabel" name="labelProductVersion">
+       <property name="text"><string>Product Version:</string></property>
+      </widget>
+     </item>
+     <item row="6" column="1">
+      <widget class="QLabel" name="lblProductVersion">
+       <property name="text"><string/></property>
+      </widget>
+     </item>
+     <item row="7" column="0">
+      <widget class="QLabel" name="labelFpgaTypeId">
+       <property name="text"><string>FPGA Type ID:</string></property>
+      </widget>
+     </item>
+     <item row="7" column="1">
+      <widget class="QLabel" name="lblFpgaTypeId">
+       <property name="text"><string/></property>
+      </widget>
+     </item>
+     <item row="8" column="0">
+      <widget class="QLabel" name="labelFpgaFirmwareVersion">
+       <property name="text"><string>FPGA Firmware Version:</string></property>
+      </widget>
+     </item>
+     <item row="8" column="1">
+      <widget class="QLabel" name="lblFpgaFirmwareVersion">
+       <property name="text"><string/></property>
+      </widget>
+     </item>
+     <item row="9" column="0">
+      <widget class="QLabel" name="labelAppVersion">
+       <property name="text"><string>Application Version:</string></property>
+      </widget>
+     </item>
+     <item row="9" column="1">
+      <widget class="QLabel" name="lblAppVersion">
+       <property name="text"><string/></property>
+      </widget>
+     </item>
+     <item row="10" column="0">
+      <widget class="QLabel" name="labelAppCRC32">
+       <property name="text"><string>Application CRC32:</string></property>
+      </widget>
+     </item>
+     <item row="10" column="1">
+      <widget class="QLabel" name="lblAppCRC32">
+       <property name="text"><string/></property>
+      </widget>
+     </item>
+     <item row="11" column="0">
+      <widget class="QLabel" name="labelBuildDate">
+       <property name="text"><string>Build Date:</string></property>
+      </widget>
+     </item>
+     <item row="11" column="1">
+      <widget class="QLabel" name="lblBuildDate">
+       <property name="text"><string/></property>
+      </widget>
+     </item>
+     <item row="12" column="0">
+      <widget class="QLabel" name="labelBuildTime">
+       <property name="text"><string>Build Time:</string></property>
+      </widget>
+     </item>
+     <item row="12" column="1">
+      <widget class="QLabel" name="lblBuildTime">
+       <property name="text"><string/></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <spacer name="verticalSpacer">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>40</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

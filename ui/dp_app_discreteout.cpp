@@ -126,8 +126,8 @@ void DiscreteOutPage::populateEditor(int row)
 
 void DiscreteOutPage::clearEditor()
 {
-    m_ui->lblParameterId->setText(QLatin1String("—"));
-    m_ui->spbSequenceNo->setValue(0);
+    m_ui->lblParameterId->setText(QLatin1String("-"));
+    m_ui->spbSequenceNo->setValue(1);
     m_ui->edtParameterName->clear();
     m_ui->edtEnableRegAddr->setText(QLatin1String("0000"));
     m_ui->spbEnableBit->setValue(1);
@@ -194,7 +194,7 @@ void DiscreteOutPage::onAddClicked()
     if (!q.exec(QLatin1String(
         "INSERT INTO config_discrete_out "
         "(sequence_no,parameter_name,enable_reg_addr,enable_bit,status_reg_addr,status_bit) "
-        "VALUES (0,'','0000',1,'0000',1)"))) {
+        "VALUES (1,'','0000',1,'0000',1)"))) {
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to add new parameter.")); return;
     }
@@ -246,7 +246,7 @@ void DiscreteOutPage::onDuplicateClicked()
         "INSERT INTO config_discrete_out "
         "(sequence_no,parameter_name,enable_reg_addr,enable_bit,status_reg_addr,status_bit) "
         "VALUES (?,?,?,?,?,?)"));
-    q.addBindValue(0);
+    q.addBindValue(1);
     q.addBindValue(copiedName);
     q.addBindValue(rec.value("enable_reg_addr"));
     q.addBindValue(rec.value("enable_bit"));

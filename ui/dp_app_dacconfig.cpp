@@ -129,8 +129,8 @@ void DacConfigPage::populateEditor(int row)
 
 void DacConfigPage::clearEditor()
 {
-    m_ui->lblParameterId->setText(QLatin1String("—"));
-    m_ui->spbSequenceNo->setValue(0);
+    m_ui->lblParameterId->setText(QLatin1String("-"));
+    m_ui->spbSequenceNo->setValue(1);
     m_ui->edtParameterName->clear();
     m_ui->edtUnit->clear();
     m_ui->dspMinimum->setValue(0.0);
@@ -205,7 +205,7 @@ void DacConfigPage::onAddClicked()
         "INSERT INTO config_dac "
         "(sequence_no,parameter_name,unit,minimum,maximum,eu_expression,"
         " set_value_reg_addr,dac_enable_reg_addr,dac_enable_bit) "
-        "VALUES (0,'','',0.0,0.0,'','0000','0000',1)"))) {
+        "VALUES (1,'','',0.0,0.0,'x','0000','0000',1)"))) {
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to add new parameter.")); return;
     }
@@ -258,7 +258,7 @@ void DacConfigPage::onDuplicateClicked()
         "(sequence_no,parameter_name,unit,minimum,maximum,eu_expression,"
         " set_value_reg_addr,dac_enable_reg_addr,dac_enable_bit) "
         "VALUES (?,?,?,?,?,?,?,?,?)"));
-    q.addBindValue(0);
+    q.addBindValue(1);
     q.addBindValue(copiedName);
     q.addBindValue(rec.value("unit"));
     q.addBindValue(rec.value("minimum"));

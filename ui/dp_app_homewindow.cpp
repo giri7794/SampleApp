@@ -9,7 +9,6 @@
 #include "dp_app_adminpage.h"
 
 #include <QTimer>
-#include <QDateTime>
 #include <QListWidgetItem>
 #include <QApplication>
 #include <QStyle>
@@ -162,10 +161,6 @@ void HomeWindow::onPageChanged(int row)
 
 void HomeWindow::onTimerTick()
 {
-    const QDateTime now = QDateTime::currentDateTime();
-    m_ui->lblDate->setText(now.toString(QLatin1String("yyyy-MM-dd")));
-    m_ui->lblTime->setText(now.toString(QLatin1String("HH:mm:ss")));
-
     ++m_elapsedSeconds;
     const int h = m_elapsedSeconds / 3600;
     const int m = (m_elapsedSeconds % 3600) / 60;

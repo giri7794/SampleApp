@@ -152,8 +152,8 @@ void AdcConfigPage::populateEditor(int row)
 
 void AdcConfigPage::clearEditor()
 {
-    m_ui->lblParameterId->setText(QLatin1String("—"));
-    m_ui->spbSequenceNo->setValue(0);
+    m_ui->lblParameterId->setText(QLatin1String("-"));
+    m_ui->spbSequenceNo->setValue(1);
     m_ui->edtParameterName->clear();
     m_ui->edtUnit->clear();
     m_ui->dspMinimum->setValue(0.0);
@@ -249,7 +249,7 @@ void AdcConfigPage::onAddClicked()
         " obs_value_reg_addr,err_value_reg_addr,interlock_reg_addr,"
         " interlock_status_bit,bypass_reg_addr,bypass_bit,"
         " interlock_reset_reg_addr,reset_bit) "
-        "VALUES (0,'','',0.0,0.0,'','0000','0000','0000',1,'0000',1,'0000',1)"))) {
+        "VALUES (1,'','',0.0,0.0,'x','0000','0000','0000',1,'0000',1,'0000',1)"))) {
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to add new parameter."));
         return;
@@ -311,7 +311,7 @@ void AdcConfigPage::onDuplicateClicked()
         " interlock_status_bit,bypass_reg_addr,bypass_bit,"
         " interlock_reset_reg_addr,reset_bit) "
         "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"));
-    q.addBindValue(0);
+    q.addBindValue(1);
     q.addBindValue(copiedName);
     q.addBindValue(rec.value("unit"));
     q.addBindValue(rec.value("minimum"));

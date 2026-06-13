@@ -116,8 +116,8 @@ void DiscreteInPage::populateEditor(int row)
 
 void DiscreteInPage::clearEditor()
 {
-    m_ui->lblParameterId->setText(QLatin1String("—"));
-    m_ui->spbSequenceNo->setValue(0);
+    m_ui->lblParameterId->setText(QLatin1String("-"));
+    m_ui->spbSequenceNo->setValue(1);
     m_ui->edtParameterName->clear();
     m_ui->edtStatusRegAddr->setText(QLatin1String("0000"));
     m_ui->spbStatusBit->setValue(1);
@@ -175,7 +175,7 @@ void DiscreteInPage::onAddClicked()
     if (!q.exec(QLatin1String(
         "INSERT INTO config_discrete_in "
         "(sequence_no,parameter_name,status_reg_addr,status_bit) "
-        "VALUES (0,'','0000',1)"))) {
+        "VALUES (1,'','0000',1)"))) {
         QMessageBox::critical(this, QLatin1String("Error"),
             QLatin1String("Failed to add new parameter.")); return;
     }
@@ -227,7 +227,7 @@ void DiscreteInPage::onDuplicateClicked()
         "INSERT INTO config_discrete_in "
         "(sequence_no,parameter_name,status_reg_addr,status_bit) "
         "VALUES (?,?,?,?)"));
-    q.addBindValue(0);
+    q.addBindValue(1);
     q.addBindValue(copiedName);
     q.addBindValue(rec.value("status_reg_addr"));
     q.addBindValue(rec.value("status_bit"));

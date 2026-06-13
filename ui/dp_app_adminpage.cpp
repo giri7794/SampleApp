@@ -103,7 +103,7 @@ void AdminPage::updateFooter()
 
     /* Timestamp from config_summary */
     const QString ts = ConfigDatabase::summaryTimestamp();
-    m_ui->lblConfigInfoValue->setText(ts.isEmpty() ? QLatin1String("—") : ts);
+    m_ui->lblConfigInfoValue->setText(ts.isEmpty() ? QLatin1String("-") : ts);
 }
 
 /* ------------------------------------------------------------------ */

@@ -247,8 +247,8 @@ void ConfigurationPage::onBtnCommApplyClicked()
     m_wrapper->configurePort(true,  healthSettings);
     m_wrapper->closeConfigPort();
     m_wrapper->closeHealthPort();
-    m_wrapper->openConfigPort(cfgPort.toStdString());
-    m_wrapper->openHealthPort(healthPort.toStdString());
+    const S32BIT cfgOpenRc    = m_wrapper->openConfigPort(cfgPort.toStdString());
+    const S32BIT healthOpenRc = m_wrapper->openHealthPort(healthPort.toStdString());
 
     /* Persist to settings.ini */
     QSettings ini(settingsPath(), QSettings::IniFormat);
@@ -273,11 +273,14 @@ void ConfigurationPage::onBtnCommApplyClicked()
                  m_ui->cmbHealthParity->currentText().toLower());
     ini.sync();
 
-    appendLog(QString("Communication configured — Config: %1 @ %2, Health: %3 @ %4")
+    appendLog(QString("Config port  %1 @ %2 baud  —  %3")
                   .arg(cfgPort)
                   .arg(cfgSettings.baudRate)
+                  .arg(cfgOpenRc == 0 ? QLatin1String("OPEN OK") : QLatin1String("OPEN FAILED")));
+    appendLog(QString("Health port  %1 @ %2 baud  —  %3")
                   .arg(healthPort)
-                  .arg(healthSettings.baudRate));
+                  .arg(healthSettings.baudRate)
+                  .arg(healthOpenRc == 0 ? QLatin1String("OPEN OK") : QLatin1String("OPEN FAILED")));
     setFooterStatus(QLatin1String("Communication settings applied."));
     const std::string un = m_username.toStdString();
     LogAction(un.c_str(), "CommConfig", "Apply", "SUCCESS");

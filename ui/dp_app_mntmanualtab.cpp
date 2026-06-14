@@ -136,12 +136,16 @@ void MntManualTab::onRdoReadToggled(bool checked)
     m_ui->edtWriteData->setEnabled(!checked);
     m_ui->btnExecute->setText(checked ? QLatin1String("Read")
                                       : QLatin1String("Write"));
+    if (checked) {
+        m_ui->edtWriteData->clear();
+        m_ui->edtResult->clear();
+    }
 }
 
 void MntManualTab::onBtnExecuteClicked()
 {
-    const QString addrText = m_ui->edtRegAddress->text().toUpper();
-    if (addrText.length() != 4) {
+    const QString addrText = m_ui->edtRegAddress->text().toUpper().trimmed();
+    if (addrText.isEmpty()) {
         m_ui->edtRegAddress->setFocus();
         return;
     }
@@ -161,13 +165,14 @@ void MntManualTab::onBtnExecuteClicked()
             m_comm ? m_comm->readRegister(addr, value) : -1;
         const QString hexVal =
             QString("%1").arg(value, 4, 16, QChar('0')).toUpper();
-        const QString status = (result == 0) ? "SUCCESS" : "FAILURE";
+        const QString status = (result == 0) ? QLatin1String("SUCCESS") : QLatin1String("FAILURE");
 
         m_ui->edtResult->setText((result == 0) ? hexVal : QLatin1String("ERR"));
-        appendLog(currentTimestamp() + ";READ;" + hexAddr + ";" + hexVal + ";" + status);
+        appendLog(currentTimestamp() + QLatin1String("  READ   addr=") + hexAddr +
+                  QLatin1String("  data=") + hexVal + QLatin1String("  ") + status);
     } else {
-        const QString dataText = m_ui->edtWriteData->text().toUpper();
-        if (dataText.length() != 4) {
+        const QString dataText = m_ui->edtWriteData->text().toUpper().trimmed();
+        if (dataText.isEmpty()) {
             m_ui->edtWriteData->setFocus();
             return;
         }
@@ -180,10 +185,11 @@ void MntManualTab::onBtnExecuteClicked()
             QString("%1").arg(data, 4, 16, QChar('0')).toUpper();
         const S32BIT result =
             m_comm ? m_comm->writeRegister(addr, data) : -1;
-        const QString status = (result == 0) ? "SUCCESS" : "FAILURE";
+        const QString status = (result == 0) ? QLatin1String("SUCCESS") : QLatin1String("FAILURE");
 
-        m_ui->edtResult->clear();
-        appendLog(currentTimestamp() + ";WRITE;" + hexAddr + ";" + hexData + ";" + status);
+        m_ui->edtResult->setText((result == 0) ? QLatin1String("OK") : QLatin1String("ERR"));
+        appendLog(currentTimestamp() + QLatin1String("  WRITE  addr=") + hexAddr +
+                  QLatin1String("  data=") + hexData + QLatin1String("  ") + status);
     }
 }
 
@@ -218,8 +224,8 @@ void MntManualTab::onBtnImportClicked()
         QMessageBox::warning(this, QLatin1String("Import Failed"),
                              QLatin1String("Cannot open: ") +
                              QFileInfo(path).fileName());
-        appendLog(currentTimestamp() + ";FILE_IMPORT;NONE;" +
-                  QFileInfo(path).fileName() + ";FAILURE");
+        appendLog(currentTimestamp() + QLatin1String("  FILE_IMPORT  seq=NONE  file=") +
+                  QFileInfo(path).fileName() + QLatin1String("  FAILURE"));
         return;
     }
 
@@ -287,8 +293,8 @@ void MntManualTab::onBtnImportClicked()
         }
     }
 
-    appendLog(currentTimestamp() + ";FILE_IMPORT;" + seqNameForLog + ";" +
-              QFileInfo(path).fileName() + ";SUCCESS");
+    appendLog(currentTimestamp() + QLatin1String("  FILE_IMPORT  seq=") + seqNameForLog +
+              QLatin1String("  file=") + QFileInfo(path).fileName() + QLatin1String("  SUCCESS"));
 
     QMessageBox::information(
         this,
@@ -317,8 +323,8 @@ void MntManualTab::onBtnExportClicked()
         QMessageBox::warning(this, QLatin1String("Export Failed"),
                              QLatin1String("Cannot write: ") +
                              QFileInfo(path).fileName());
-        appendLog(currentTimestamp() + ";FILE_EXPORT;NONE;" +
-                  QFileInfo(path).fileName() + ";FAILURE");
+        appendLog(currentTimestamp() + QLatin1String("  FILE_EXPORT  seq=NONE  file=") +
+                  QFileInfo(path).fileName() + QLatin1String("  FAILURE"));
         return;
     }
 
@@ -348,8 +354,8 @@ void MntManualTab::onBtnExportClicked()
     }
     file.close();
 
-    appendLog(currentTimestamp() + ";FILE_EXPORT;" + seqNameForLog + ";" +
-              QFileInfo(path).fileName() + ";SUCCESS");
+    appendLog(currentTimestamp() + QLatin1String("  FILE_EXPORT  seq=") + seqNameForLog +
+              QLatin1String("  file=") + QFileInfo(path).fileName() + QLatin1String("  SUCCESS"));
 }
 
 /* ------------------------------------------------------------------ */
@@ -412,8 +418,7 @@ void MntManualTab::onSequenceTimer()
 
     RowData row;
     if (!readTableRow(m_seqRow, row)) {
-        appendLog(currentTimestamp() +
-                  ";ERROR;----;;VALIDATION_FAILURE");
+        appendLog(currentTimestamp() + QLatin1String("  ERROR   addr=----  VALIDATION_FAILURE"));
         ++m_seqRow;
         if (m_seqRow < m_ui->tblSequence->rowCount()) {
             m_seqTimer->start(200);
@@ -435,18 +440,18 @@ void MntManualTab::onSequenceTimer()
                 m_comm ? m_comm->readRegister(row.regAddr, value) : -1;
             const QString hexVal =
                 QString("%1").arg(value, 4, 16, QChar('0')).toUpper();
-            const QString status = (result == 0) ? "SUCCESS" : "FAILURE";
-            appendLog(currentTimestamp() + ";READ;" +
-                      hexAddr + ";" + hexVal + ";" + status);
+            const QString status = (result == 0) ? QLatin1String("SUCCESS") : QLatin1String("FAILURE");
+            appendLog(currentTimestamp() + QLatin1String("  READ   addr=") + hexAddr +
+                      QLatin1String("  data=") + hexVal + QLatin1String("  ") + status);
         }
     } else {
         const QString hexData =
             QString("%1").arg(row.writeData, 4, 16, QChar('0')).toUpper();
         const S32BIT result =
             m_comm ? m_comm->writeRegister(row.regAddr, row.writeData) : -1;
-        const QString status = (result == 0) ? "SUCCESS" : "FAILURE";
-        appendLog(currentTimestamp() + ";WRITE;" +
-                  hexAddr + ";" + hexData + ";" + status);
+        const QString status = (result == 0) ? QLatin1String("SUCCESS") : QLatin1String("FAILURE");
+        appendLog(currentTimestamp() + QLatin1String("  WRITE  addr=") + hexAddr +
+                  QLatin1String("  data=") + hexData + QLatin1String("  ") + status);
     }
 
     ++m_seqRow;

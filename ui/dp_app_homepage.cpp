@@ -24,6 +24,7 @@
 #include <QShowEvent>
 #include <QPainter>
 #include <QPixmap>
+#include <QElapsedTimer>
 
 #include <cstdlib>
 #include <cmath>
@@ -51,7 +52,6 @@ static constexpr int SC_COL_UNIT    = 1;
 static constexpr int SC_COL_SETVAL  = 2;
 static constexpr int SC_COL_CONFIG  = 3;
 static constexpr int SC_COL_FETCH   = 4;
-static constexpr int SC_COL_READBK  = 5;
 
 /* Analog Outputs columns */
 static constexpr int AO_COL_PARAM   = 0;
@@ -233,6 +233,8 @@ HomePage::HomePage(const QString &username, ProductWrapper *wrapper,
     , m_tblParamDisplay(nullptr)
     , m_tblDiscreteOut(nullptr)
     , m_tblAnalogOut(nullptr)
+    , m_lblReadStatus(nullptr)
+    , m_lblReadTime(nullptr)
     , m_prevIntlkStatus(0U)
 {
     initLeds();
@@ -275,6 +277,18 @@ HomePage::HomePage(const QString &username, ProductWrapper *wrapper,
     m_ledAcqStatus->setToolTip(QLatin1String("Acquisition"));
     toolBar->addWidget(new QLabel(QLatin1String(" Acq:"), this));
     toolBar->addWidget(m_ledAcqStatus);
+
+    toolBar->addSeparator();
+
+    m_lblReadStatus = new QLabel(this);
+    m_lblReadStatus->setStyleSheet(QLatin1String("color: #cc6600; font-weight: bold;"));
+    m_lblReadStatus->setVisible(false);
+    toolBar->addWidget(m_lblReadStatus);
+
+    m_lblReadTime = new QLabel(this);
+    m_lblReadTime->setStyleSheet(QLatin1String("color: #0055cc; font-weight: bold;"));
+    m_lblReadTime->setVisible(false);
+    toolBar->addWidget(m_lblReadTime);
 
     addToolBar(Qt::BottomToolBarArea, toolBar);
 
@@ -340,11 +354,10 @@ void HomePage::applyDefaultDockLayout()
     setCorner(Qt::BottomLeftCorner,  Qt::BottomDockWidgetArea);
     setCorner(Qt::BottomRightCorner, Qt::BottomDockWidgetArea);
 
+    /* DI top-left; PD to its right; AO below DI. */
     addDockWidget(Qt::LeftDockWidgetArea, m_dockDiscreteIn);
-    addDockWidget(Qt::LeftDockWidgetArea, m_dockAnalogOut);
-    splitDockWidget(m_dockDiscreteIn, m_dockAnalogOut, Qt::Vertical);
-
-    addDockWidget(Qt::RightDockWidgetArea, m_dockParamDisplay);
+    splitDockWidget(m_dockDiscreteIn, m_dockParamDisplay, Qt::Horizontal);
+    splitDockWidget(m_dockDiscreteIn, m_dockAnalogOut,    Qt::Vertical);
 
     addDockWidget(Qt::BottomDockWidgetArea, m_dockSysConfig);
     addDockWidget(Qt::BottomDockWidgetArea, m_dockDiscreteOut);
@@ -378,11 +391,11 @@ QDockWidget *HomePage::buildDockDiscreteIn()
 
 QDockWidget *HomePage::buildDockSysConfig()
 {
-    m_tblSysConfig = new QTableWidget(0, 6, this);
+    m_tblSysConfig = new QTableWidget(0, 5, this);
     m_tblSysConfig->setHorizontalHeaderLabels(
         {QLatin1String("Parameter Name"), QLatin1String("Unit"),
          QLatin1String("Set Value"),      QLatin1String("Config"),
-         QLatin1String("Fetch"),          QLatin1String("Readback")});
+         QLatin1String("Fetch")});
 
     QHeaderView *hdr = m_tblSysConfig->horizontalHeader();
     hdr->setSectionResizeMode(QHeaderView::Fixed);
@@ -392,7 +405,6 @@ QDockWidget *HomePage::buildDockSysConfig()
     m_tblSysConfig->setColumnWidth(SC_COL_SETVAL, PD_W_VALUE);
     m_tblSysConfig->setColumnWidth(SC_COL_CONFIG, PD_W_STATUS);
     m_tblSysConfig->setColumnWidth(SC_COL_FETCH,  PD_W_STATUS);
-    m_tblSysConfig->setColumnWidth(SC_COL_READBK, PD_W_VALUE);
     m_tblSysConfig->verticalHeader()->setVisible(false);
     m_tblSysConfig->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_tblSysConfig->setSelectionMode(QAbstractItemView::NoSelection);
@@ -608,10 +620,6 @@ void HomePage::populateDocks()
         });
         m_tblSysConfig->setCellWidget(r, SC_COL_FETCH, btnFetch);
 
-        QLabel *lblRb = new QLabel(QLatin1String("—"));
-        lblRb->setAlignment(Qt::AlignCenter);
-        m_tblSysConfig->setCellWidget(r, SC_COL_READBK, lblRb);
-
         /* Analog Outputs row */
         m_tblAnalogOut->insertRow(r);
 
@@ -762,7 +770,8 @@ void HomePage::refreshInterlockButtons()
             U16BIT errVal = 0U;
             const S32BIT rc = m_wrapper->getAdcValue(p.errAddr, errVal);
             if (i < m_cachedErrValues.size()) { m_cachedErrValues[i] = errVal; }
-            btn->setText(rc == ERR_SUCCESS ? QString::number(errVal) : QLatin1String("ERR"));
+            const double errEu = adcToEu(errVal, p.euExpression);
+            btn->setText(rc == ERR_SUCCESS ? QString::number(errEu, 'f', 3) : QLatin1String("ERR"));
             btn->setStyleSheet(
                 QLatin1String("background-color: #cc2222; color: white; font-weight: bold;"));
         } else if (bypassed && !intlkActive) {
@@ -773,7 +782,8 @@ void HomePage::refreshInterlockButtons()
             U16BIT errVal = 0U;
             const S32BIT rc = m_wrapper->getAdcValue(p.errAddr, errVal);
             if (i < m_cachedErrValues.size()) { m_cachedErrValues[i] = errVal; }
-            btn->setText(rc == ERR_SUCCESS ? QString::number(errVal) : QLatin1String("ERR"));
+            const double errEu = adcToEu(errVal, p.euExpression);
+            btn->setText(rc == ERR_SUCCESS ? QString::number(errEu, 'f', 3) : QLatin1String("ERR"));
             btn->setStyleSheet(
                 QLatin1String("background-color: #882299; color: white; font-weight: bold;"));
         }
@@ -920,13 +930,10 @@ void HomePage::execSysConfigFetch(int row)
     const S32BIT rc = m_wrapper->readRegister(m_dacParams.at(row).setAddr, val);
 
     if (QSpinBox *spb = qobject_cast<QSpinBox *>(m_tblSysConfig->cellWidget(row, SC_COL_SETVAL))) {
-        if (rc == ERR_SUCCESS) { spb->setValue(static_cast<int>(val)); }
-    }
-    if (QLabel *lbl = qobject_cast<QLabel *>(m_tblSysConfig->cellWidget(row, SC_COL_READBK))) {
-        lbl->setText(rc == ERR_SUCCESS ? QLatin1String("OK") : QLatin1String("ERR"));
-        lbl->setStyleSheet(rc == ERR_SUCCESS
-            ? QLatin1String("color: green; font-weight: bold;")
-            : QLatin1String("color: red;"));
+        if (rc == ERR_SUCCESS) {
+            spb->setValue(static_cast<int>(val));
+            spb->setStyleSheet(QLatin1String("color: #0055cc; font-weight: bold;"));
+        }
     }
 }
 
@@ -939,22 +946,7 @@ void HomePage::execSysConfigWrite(int row)
     if (!spb) { return; }
 
     const U16BIT val = static_cast<U16BIT>(spb->value());
-    const S32BIT rc  = m_wrapper->updateDacValue(m_dacParams.at(row).setAddr, val);
-
-    bool readbackOk = false;
-    if (rc == ERR_SUCCESS) {
-        U16BIT readback = 0U;
-        if (m_wrapper->readRegister(m_dacParams.at(row).setAddr, readback) == ERR_SUCCESS) {
-            readbackOk = (readback == val);
-        }
-    }
-
-    if (QLabel *lbl = qobject_cast<QLabel *>(m_tblSysConfig->cellWidget(row, SC_COL_READBK))) {
-        lbl->setText(readbackOk ? QLatin1String("OK") : QLatin1String("ERR"));
-        lbl->setStyleSheet(readbackOk
-            ? QLatin1String("color: green; font-weight: bold;")
-            : QLatin1String("color: red;"));
-    }
+    m_wrapper->updateDacValue(m_dacParams.at(row).setAddr, val);
 }
 
 void HomePage::execOutputOn(int row)
@@ -997,9 +989,13 @@ void HomePage::execDacFetch(int row)
     U16BIT val = 0U;
     const S32BIT rc = m_wrapper->readRegister(m_dacParams.at(row).setAddr, val);
     if (QLabel *lbl = qobject_cast<QLabel *>(m_tblAnalogOut->cellWidget(row, AO_COL_VALUE))) {
-        lbl->setText(rc == ERR_SUCCESS
-            ? QString("0x%1").arg(val, 4, 16, QChar('0')).toUpper()
-            : QLatin1String("ERR"));
+        if (rc == ERR_SUCCESS) {
+            lbl->setText(QString("0x%1").arg(val, 4, 16, QChar('0')).toUpper());
+            lbl->setStyleSheet(QLatin1String("color: #0055cc; font-weight: bold;"));
+        } else {
+            lbl->setText(QLatin1String("ERR"));
+            lbl->setStyleSheet(QString());
+        }
     }
 }
 
@@ -1075,16 +1071,19 @@ void HomePage::onBtnResetClicked()
         }
     }
     for (int i = 0; i < m_tblSysConfig->rowCount(); ++i) {
-        if (QLabel *lbl = qobject_cast<QLabel *>(m_tblSysConfig->cellWidget(i, SC_COL_READBK))) {
-            lbl->setText(QLatin1String("—"));
-            lbl->setStyleSheet(QString());
+        if (QSpinBox *spb = qobject_cast<QSpinBox *>(m_tblSysConfig->cellWidget(i, SC_COL_SETVAL))) {
+            spb->setStyleSheet(QString());
         }
     }
     for (int i = 0; i < m_tblAnalogOut->rowCount(); ++i) {
         if (QLabel *lbl = qobject_cast<QLabel *>(m_tblAnalogOut->cellWidget(i, AO_COL_VALUE))) {
             lbl->setText(QLatin1String("—"));
+            lbl->setStyleSheet(QString());
         }
     }
+
+    if (m_lblReadStatus) { m_lblReadStatus->setVisible(false); }
+    if (m_lblReadTime)   { m_lblReadTime->setVisible(false); }
     for (int i = 0; i < m_tblDiscreteIn->rowCount(); ++i) {
         if (QLabel *lbl = qobject_cast<QLabel *>(m_tblDiscreteIn->cellWidget(i, DI_COL_STATUS))) {
             lbl->setPixmap(*s_ledGrey);
@@ -1113,6 +1112,15 @@ void HomePage::onBtnResetClicked()
 void HomePage::onBtnReadClicked()
 {
     if (!m_populated) { populateDocks(); }
+
+    if (m_lblReadStatus) {
+        m_lblReadStatus->setText(QLatin1String("Reading..."));
+        m_lblReadStatus->setVisible(true);
+        repaint(); /* flush "Reading..." to screen before blocking serial calls */
+    }
+
+    QElapsedTimer timer;
+    timer.start();
 
     for (int i = 0; i < m_adcParams.size(); ++i) {
         U16BIT val = 0U;
@@ -1165,6 +1173,14 @@ void HomePage::onBtnReadClicked()
     }
 
     refreshInterlockButtons();
+
+    const qint64 elapsedMs = timer.elapsed();
+    if (m_lblReadStatus) { m_lblReadStatus->setVisible(false); }
+    if (m_lblReadTime) {
+        m_lblReadTime->setText(
+            QString("Read@%1mS").arg(elapsedMs));
+        m_lblReadTime->setVisible(true);
+    }
 }
 
 void HomePage::onBtnStartAcqClicked()
@@ -1199,7 +1215,6 @@ void HomePage::onHealthDataReceived(HealthPacket packet)
         }
     }
 
-    applyInterlockStates(packet.interlockStatus, packet.bypassStatus);
     applyDinStatus(packet.discreteInStatus);
     applyDoutStatus(packet.discreteOutStatus);
 }

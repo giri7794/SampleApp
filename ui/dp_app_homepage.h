@@ -270,6 +270,10 @@ private:
     QLabel             *m_ledConfigPort; /**< Green/Red LED for config port status. */
     QLabel             *m_ledAcqStatus;  /**< Green/Grey LED for acquisition status. */
 
+    /* Toolbar read-operation indicators */
+    QLabel             *m_lblReadStatus; /**< Transient "Reading..." shown during Read. */
+    QLabel             *m_lblReadTime;   /**< "Read@XXXmS" shown after Read completes. */
+
     /* Dock widget pointers (retained for layout reset) */
     QDockWidget        *m_dockDiscreteIn;
     QDockWidget        *m_dockAnalogOut;

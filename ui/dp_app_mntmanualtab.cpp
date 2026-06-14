@@ -133,12 +133,12 @@ MntManualTab::~MntManualTab()
 
 void MntManualTab::onRdoReadToggled(bool checked)
 {
-    m_ui->edtWriteData->setEnabled(!checked);
+    /* Read-only in Read mode so read result can be shown but not edited. */
+    m_ui->edtWriteData->setReadOnly(checked);
     m_ui->btnExecute->setText(checked ? QLatin1String("Read")
                                       : QLatin1String("Write"));
     if (checked) {
-        m_ui->edtWriteData->clear();
-        m_ui->edtResult->clear();
+        m_ui->edtWriteData->clear();  /* Clear for incoming read result. */
     }
 }
 
@@ -167,7 +167,7 @@ void MntManualTab::onBtnExecuteClicked()
             QString("%1").arg(value, 4, 16, QChar('0')).toUpper();
         const QString status = (result == 0) ? QLatin1String("SUCCESS") : QLatin1String("FAILURE");
 
-        m_ui->edtResult->setText((result == 0) ? hexVal : QLatin1String("ERR"));
+        m_ui->edtWriteData->setText((result == 0) ? hexVal : QLatin1String("ERR"));
         appendLog(currentTimestamp() + QLatin1String("  READ   addr=") + hexAddr +
                   QLatin1String("  data=") + hexVal + QLatin1String("  ") + status);
     } else {
@@ -187,7 +187,6 @@ void MntManualTab::onBtnExecuteClicked()
             m_comm ? m_comm->writeRegister(addr, data) : -1;
         const QString status = (result == 0) ? QLatin1String("SUCCESS") : QLatin1String("FAILURE");
 
-        m_ui->edtResult->setText((result == 0) ? QLatin1String("OK") : QLatin1String("ERR"));
         appendLog(currentTimestamp() + QLatin1String("  WRITE  addr=") + hexAddr +
                   QLatin1String("  data=") + hexData + QLatin1String("  ") + status);
     }

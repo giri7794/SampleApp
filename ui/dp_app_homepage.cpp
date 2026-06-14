@@ -74,9 +74,10 @@ static constexpr int DI_COL_STATUS  = 1;
 static constexpr int LED_SIZE       = 14;
 
 /* ---- LED pixmap cache ---- */
-static QPixmap s_ledGreen;
-static QPixmap s_ledRed;
-static QPixmap s_ledGrey;
+/* Declared as pointers to avoid static-init-before-QApplication crash (Qt 6). */
+static QPixmap *s_ledGreen = nullptr;
+static QPixmap *s_ledRed   = nullptr;
+static QPixmap *s_ledGrey  = nullptr;
 
 static QPixmap makeLedPixmap(const QColor &color)
 {
@@ -92,10 +93,10 @@ static QPixmap makeLedPixmap(const QColor &color)
 
 static void initLeds()
 {
-    if (s_ledGreen.isNull()) {
-        s_ledGreen = makeLedPixmap(QColor(0x22, 0xAA, 0x22));
-        s_ledRed   = makeLedPixmap(QColor(0xCC, 0x22, 0x22));
-        s_ledGrey  = makeLedPixmap(QColor(0x88, 0x88, 0x88));
+    if (s_ledGreen == nullptr) {
+        s_ledGreen = new QPixmap(makeLedPixmap(QColor(0x22, 0xAA, 0x22)));
+        s_ledRed   = new QPixmap(makeLedPixmap(QColor(0xCC, 0x22, 0x22)));
+        s_ledGrey  = new QPixmap(makeLedPixmap(QColor(0x88, 0x88, 0x88)));
     }
 }
 
@@ -262,7 +263,7 @@ HomePage::HomePage(const QString &username, ProductWrapper *wrapper,
     toolBar->addSeparator();
 
     m_ledConfigPort = new QLabel(this);
-    m_ledConfigPort->setPixmap(s_ledGrey);
+    m_ledConfigPort->setPixmap(*s_ledGrey);
     m_ledConfigPort->setToolTip(QLatin1String("Config Port"));
     toolBar->addWidget(new QLabel(QLatin1String(" Config:"), this));
     toolBar->addWidget(m_ledConfigPort);
@@ -270,7 +271,7 @@ HomePage::HomePage(const QString &username, ProductWrapper *wrapper,
     toolBar->addSeparator();
 
     m_ledAcqStatus = new QLabel(this);
-    m_ledAcqStatus->setPixmap(s_ledGrey);
+    m_ledAcqStatus->setPixmap(*s_ledGrey);
     m_ledAcqStatus->setToolTip(QLatin1String("Acquisition"));
     toolBar->addWidget(new QLabel(QLatin1String(" Acq:"), this));
     toolBar->addWidget(m_ledAcqStatus);
@@ -688,7 +689,7 @@ void HomePage::populateDocks()
 
         /* Status: LED icon, centred, tooltip "UNKNOWN" until updated */
         QLabel *lblStatus = new QLabel(this);
-        lblStatus->setPixmap(s_ledGrey);
+        lblStatus->setPixmap(*s_ledGrey);
         lblStatus->setAlignment(Qt::AlignCenter);
         lblStatus->setToolTip(QLatin1String("UNKNOWN"));
         m_tblDiscreteOut->setCellWidget(r, DO_COL_STATUS, lblStatus);
@@ -717,7 +718,7 @@ void HomePage::populateDocks()
 
         /* Status: LED icon, centred, tooltip "UNKNOWN" until updated */
         QLabel *lblStatus = new QLabel(this);
-        lblStatus->setPixmap(s_ledGrey);
+        lblStatus->setPixmap(*s_ledGrey);
         lblStatus->setAlignment(Qt::AlignCenter);
         lblStatus->setToolTip(QLatin1String("UNKNOWN"));
         m_tblDiscreteIn->setCellWidget(r, DI_COL_STATUS, lblStatus);
@@ -848,7 +849,7 @@ void HomePage::applyDinStatus(quint16 dinStatus)
                 (static_cast<unsigned>(m_dinParams.at(i).statusBit) > 0U)
                 ? static_cast<unsigned>(m_dinParams.at(i).statusBit) - 1U : 0U;
             const bool active = (bitPos < 16U) && (((dinStatus >> bitPos) & 1U) != 0U);
-            lbl->setPixmap(active ? s_ledGreen : s_ledGrey);
+            lbl->setPixmap(active ? *s_ledGreen : *s_ledGrey);
             lbl->setToolTip(active ? QLatin1String("ON") : QLatin1String("OFF"));
         }
     }
@@ -864,7 +865,7 @@ void HomePage::applyDoutStatus(quint16 doutStatus)
                 (static_cast<unsigned>(m_doutParams.at(i).statusBit) > 0U)
                 ? static_cast<unsigned>(m_doutParams.at(i).statusBit) - 1U : 0U;
             const bool active = (bitPos < 16U) && (((doutStatus >> bitPos) & 1U) != 0U);
-            lbl->setPixmap(active ? s_ledGreen : s_ledGrey);
+            lbl->setPixmap(active ? *s_ledGreen : *s_ledGrey);
             lbl->setToolTip(active ? QLatin1String("ON") : QLatin1String("OFF"));
         }
     }
@@ -882,11 +883,11 @@ void HomePage::refreshStatusLeds()
         /* getPortStatus not exposed via ProductWrapper; use acqThread running as proxy. */
         open = m_acqThread->isRunning();
 #endif
-        m_ledConfigPort->setPixmap(open ? s_ledGreen : s_ledRed);
+        m_ledConfigPort->setPixmap(open ? *s_ledGreen : *s_ledRed);
     }
     if (m_ledAcqStatus) {
         m_ledAcqStatus->setPixmap(
-            m_acqThread->isRunning() ? s_ledGreen : s_ledGrey);
+            m_acqThread->isRunning() ? *s_ledGreen : *s_ledGrey);
     }
 }
 
@@ -962,7 +963,7 @@ void HomePage::execOutputOn(int row)
     const S32BIT rc =
         m_wrapper->enableOutput(m_doutParams.at(row).enAddr, m_doutParams.at(row).enBit);
     if (QLabel *lbl = qobject_cast<QLabel *>(m_tblDiscreteOut->cellWidget(row, DO_COL_STATUS))) {
-        lbl->setPixmap(rc == ERR_SUCCESS ? s_ledGreen : s_ledRed);
+        lbl->setPixmap(rc == ERR_SUCCESS ? *s_ledGreen : *s_ledRed);
         lbl->setToolTip(rc == ERR_SUCCESS ? QLatin1String("ON") : QLatin1String("ERROR"));
     }
 }
@@ -973,7 +974,7 @@ void HomePage::execOutputOff(int row)
     const S32BIT rc =
         m_wrapper->disableOutput(m_doutParams.at(row).enAddr, m_doutParams.at(row).enBit);
     if (QLabel *lbl = qobject_cast<QLabel *>(m_tblDiscreteOut->cellWidget(row, DO_COL_STATUS))) {
-        lbl->setPixmap(rc == ERR_SUCCESS ? s_ledGrey : s_ledRed);
+        lbl->setPixmap(rc == ERR_SUCCESS ? *s_ledGrey : *s_ledRed);
         lbl->setToolTip(rc == ERR_SUCCESS ? QLatin1String("OFF") : QLatin1String("ERROR"));
     }
 }
@@ -1086,13 +1087,13 @@ void HomePage::onBtnResetClicked()
     }
     for (int i = 0; i < m_tblDiscreteIn->rowCount(); ++i) {
         if (QLabel *lbl = qobject_cast<QLabel *>(m_tblDiscreteIn->cellWidget(i, DI_COL_STATUS))) {
-            lbl->setPixmap(s_ledGrey);
+            lbl->setPixmap(*s_ledGrey);
             lbl->setToolTip(QLatin1String("UNKNOWN"));
         }
     }
     for (int i = 0; i < m_tblDiscreteOut->rowCount(); ++i) {
         if (QLabel *lbl = qobject_cast<QLabel *>(m_tblDiscreteOut->cellWidget(i, DO_COL_STATUS))) {
-            lbl->setPixmap(s_ledGrey);
+            lbl->setPixmap(*s_ledGrey);
             lbl->setToolTip(QLatin1String("UNKNOWN"));
         }
     }
@@ -1138,10 +1139,10 @@ void HomePage::onBtnReadClicked()
                                       m_dinParams.at(i).statusBit, active);
         if (QLabel *lbl = qobject_cast<QLabel *>(m_tblDiscreteIn->cellWidget(i, DI_COL_STATUS))) {
             if (rc == ERR_SUCCESS) {
-                lbl->setPixmap(active ? s_ledGreen : s_ledGrey);
+                lbl->setPixmap(active ? *s_ledGreen : *s_ledGrey);
                 lbl->setToolTip(active ? QLatin1String("ON") : QLatin1String("OFF"));
             } else {
-                lbl->setPixmap(s_ledRed);
+                lbl->setPixmap(*s_ledRed);
                 lbl->setToolTip(QLatin1String("ERROR"));
             }
         }
@@ -1154,10 +1155,10 @@ void HomePage::onBtnReadClicked()
                                        m_doutParams.at(i).statusBit, on);
         if (QLabel *lbl = qobject_cast<QLabel *>(m_tblDiscreteOut->cellWidget(i, DO_COL_STATUS))) {
             if (rc == ERR_SUCCESS) {
-                lbl->setPixmap(on ? s_ledGreen : s_ledGrey);
+                lbl->setPixmap(on ? *s_ledGreen : *s_ledGrey);
                 lbl->setToolTip(on ? QLatin1String("ON") : QLatin1String("OFF"));
             } else {
-                lbl->setPixmap(s_ledRed);
+                lbl->setPixmap(*s_ledRed);
                 lbl->setToolTip(QLatin1String("ERROR"));
             }
         }

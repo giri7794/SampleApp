@@ -35,6 +35,9 @@ public:
     /** @brief (Re)creates the model from the currently open database connection. */
     void refreshFromDatabase();
 
+    /** @brief Releases the SQL model; safe to call before ConfigDatabase::close(). */
+    void detachDatabase();
+
 signals:
     /** @brief Emitted when the user requests a Load; AdminPage handles the file switch. */
     void sigLoadRequested(const QString &filePath);

@@ -31,6 +31,9 @@ public:
     /** @brief Reload the table model from the open database. */
     void refreshFromDatabase();
 
+    /** @brief Releases the SQL model; safe to call before ConfigDatabase::close(). */
+    void detachDatabase();
+
 signals:
     /** @brief Emitted when the user selects a different database file. */
     void sigLoadRequested(const QString &filePath);

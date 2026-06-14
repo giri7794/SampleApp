@@ -30,6 +30,9 @@ public:
 
     void refreshFromDatabase();
 
+    /** @brief Releases the SQL model; safe to call before ConfigDatabase::close(). */
+    void detachDatabase();
+
 signals:
     void sigLoadRequested(const QString &filePath);
 

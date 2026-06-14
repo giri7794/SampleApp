@@ -46,6 +46,20 @@ DiscreteOutPage::~DiscreteOutPage()
     delete m_ui;
 }
 
+void DiscreteOutPage::detachDatabase()
+{
+    if (m_model == nullptr) { return; }
+    if (m_ui->tblParameters->selectionModel() != nullptr) {
+        disconnect(m_ui->tblParameters->selectionModel(),
+                   &QItemSelectionModel::currentRowChanged,
+                   this, &DiscreteOutPage::onSelectionChanged);
+    }
+    m_ui->tblParameters->setModel(nullptr);
+    delete m_model;
+    m_model = nullptr;
+    clearEditor();
+}
+
 void DiscreteOutPage::refreshFromDatabase()
 {
     if (!ConfigDatabase::isOpen()) { return; }

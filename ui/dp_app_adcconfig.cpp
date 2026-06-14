@@ -54,6 +54,20 @@ AdcConfigPage::~AdcConfigPage()
 /* Public                                                              */
 /* ------------------------------------------------------------------ */
 
+void AdcConfigPage::detachDatabase()
+{
+    if (m_model == nullptr) { return; }
+    if (m_ui->tblParameters->selectionModel() != nullptr) {
+        disconnect(m_ui->tblParameters->selectionModel(),
+                   &QItemSelectionModel::currentRowChanged,
+                   this, &AdcConfigPage::onSelectionChanged);
+    }
+    m_ui->tblParameters->setModel(nullptr);
+    delete m_model;
+    m_model = nullptr;
+    clearEditor();
+}
+
 void AdcConfigPage::refreshFromDatabase()
 {
     if (!ConfigDatabase::isOpen()) { return; }

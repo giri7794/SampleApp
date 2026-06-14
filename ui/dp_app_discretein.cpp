@@ -46,6 +46,20 @@ DiscreteInPage::~DiscreteInPage()
     delete m_ui;
 }
 
+void DiscreteInPage::detachDatabase()
+{
+    if (m_model == nullptr) { return; }
+    if (m_ui->tblParameters->selectionModel() != nullptr) {
+        disconnect(m_ui->tblParameters->selectionModel(),
+                   &QItemSelectionModel::currentRowChanged,
+                   this, &DiscreteInPage::onSelectionChanged);
+    }
+    m_ui->tblParameters->setModel(nullptr);
+    delete m_model;
+    m_model = nullptr;
+    clearEditor();
+}
+
 void DiscreteInPage::refreshFromDatabase()
 {
     if (!ConfigDatabase::isOpen()) { return; }

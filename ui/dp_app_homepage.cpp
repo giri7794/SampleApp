@@ -241,6 +241,7 @@ HomePage::HomePage(const QString &username, ProductWrapper *wrapper,
 
     /* ---- Bottom toolbar ---- */
     QToolBar *toolBar = new QToolBar(QLatin1String("Control"), this);
+    toolBar->setObjectName(QLatin1String("toolbarControl"));
     toolBar->setMovable(false);
     toolBar->setFloatable(false);
 
@@ -383,6 +384,7 @@ QDockWidget *HomePage::buildDockDiscreteIn()
     m_tblDiscreteIn->setSelectionMode(QAbstractItemView::NoSelection);
 
     QDockWidget *dock = new QDockWidget(QLatin1String("Discrete Inputs"), this);
+    dock->setObjectName(QLatin1String("dockDiscreteIn"));
     dock->setWidget(m_tblDiscreteIn);
     dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
     return dock;
@@ -409,6 +411,7 @@ QDockWidget *HomePage::buildDockSysConfig()
     m_tblSysConfig->setSelectionMode(QAbstractItemView::NoSelection);
 
     QDockWidget *dock = new QDockWidget(QLatin1String("System Configuration"), this);
+    dock->setObjectName(QLatin1String("dockSysConfig"));
     dock->setWidget(m_tblSysConfig);
     dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
     return dock;
@@ -433,6 +436,7 @@ QDockWidget *HomePage::buildDockParamDisplay()
     m_tblParamDisplay->setSelectionMode(QAbstractItemView::NoSelection);
 
     QDockWidget *dock = new QDockWidget(QLatin1String("Parameter Display"), this);
+    dock->setObjectName(QLatin1String("dockParamDisplay"));
     dock->setWidget(m_tblParamDisplay);
     dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
     return dock;
@@ -457,6 +461,7 @@ QDockWidget *HomePage::buildDockDiscreteOut()
     m_tblDiscreteOut->setSelectionMode(QAbstractItemView::NoSelection);
 
     QDockWidget *dock = new QDockWidget(QLatin1String("Discrete Outputs"), this);
+    dock->setObjectName(QLatin1String("dockDiscreteOut"));
     dock->setWidget(m_tblDiscreteOut);
     dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
     return dock;
@@ -483,6 +488,7 @@ QDockWidget *HomePage::buildDockAnalogOut()
     m_tblAnalogOut->setSelectionMode(QAbstractItemView::NoSelection);
 
     QDockWidget *dock = new QDockWidget(QLatin1String("Analog Outputs"), this);
+    dock->setObjectName(QLatin1String("dockAnalogOut"));
     dock->setWidget(m_tblAnalogOut);
     dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
     return dock;

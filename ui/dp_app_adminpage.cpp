@@ -57,8 +57,8 @@ AdminPage::AdminPage(const QString &username, QWidget *parent)
 
 AdminPage::~AdminPage()
 {
+    delete m_ui;        /* Destroys child tab pages + their QSqlTableModel members first. */
     ConfigDatabase::close();
-    delete m_ui;
 }
 
 /* ------------------------------------------------------------------ */
@@ -155,6 +155,10 @@ void AdminPage::onGenerateFilesClicked()
 
 void AdminPage::onLoadRequested(const QString &filePath)
 {
+    m_adcPage->detachDatabase();
+    m_dacPage->detachDatabase();
+    m_discreteOutPage->detachDatabase();
+    m_discreteInPage->detachDatabase();
     ConfigDatabase::close();
     openDatabase(filePath);
     const std::string un = m_username.toStdString();

@@ -1005,6 +1005,7 @@ void HomePage::openInterlockDialog(int row)
     const AdcParam &p = m_adcParams.at(row);
 
     InterlockDialog dlg(p.name, p.minimum, p.maximum,
+                        p.obsAddr, p.euExpression,
                         p.resetAddr,  p.resetBit,
                         p.bypassAddr, p.bypassBit,
                         p.intlkAddr,  p.intlkBit,
@@ -1012,25 +1013,23 @@ void HomePage::openInterlockDialog(int row)
                         m_wrapper, m_username, this);
     dlg.exec();
 
+    /* Refresh the PD value cell and interlock button for this row after dialog closes. */
     U16BIT val = 0U;
     const S32BIT rc = m_wrapper->getAdcValue(p.obsAddr, val);
     if (QTableWidgetItem *itm = m_tblParamDisplay->item(row, PD_COL_VALUE)) {
-        if (rc == ERR_SUCCESS) {
-            const double eu = adcToEu(val, p.euExpression);
-            itm->setText(QString::number(eu, 'f', 3));
-        } else {
-            itm->setText(QLatin1String("—"));
-        }
+        itm->setText(rc == ERR_SUCCESS
+            ? QString::number(adcToEu(val, p.euExpression), 'f', 3)
+            : QLatin1String("—"));
     }
 
-    /* Re-read register state after dialog and update this row's button. */
-    bool intlkActive = false;
-    bool bypassed    = false;
-    m_wrapper->getInterlockStatus(p.intlkAddr,  p.intlkBit,  intlkActive);
-    m_wrapper->getInterlockStatus(p.bypassAddr, p.bypassBit, bypassed);
-
+    /* Re-read interlock/bypass state and refresh this row's button. */
     if (row < m_interlockButtons.size()) {
         QPushButton *btn = m_interlockButtons.at(row);
+        bool intlkActive = false;
+        bool bypassed    = false;
+        m_wrapper->getInterlockStatus(p.intlkAddr,  p.intlkBit,  intlkActive);
+        m_wrapper->getInterlockStatus(p.bypassAddr, p.bypassBit, bypassed);
+
         if (!bypassed && !intlkActive) {
             btn->setText(QLatin1String("Interlock"));
             btn->setStyleSheet(
@@ -1039,18 +1038,20 @@ void HomePage::openInterlockDialog(int row)
             U16BIT ev = 0U;
             const S32BIT rc2 = m_wrapper->getAdcValue(p.errAddr, ev);
             if (row < m_cachedErrValues.size()) { m_cachedErrValues[row] = ev; }
-            btn->setText(rc2 == ERR_SUCCESS ? QString::number(ev) : QLatin1String("ERR"));
+            const double errEu = adcToEu(ev, p.euExpression);
+            btn->setText(rc2 == ERR_SUCCESS ? QString::number(errEu, 'f', 3) : QLatin1String("ERR"));
             btn->setStyleSheet(
                 QLatin1String("background-color: #cc2222; color: white; font-weight: bold;"));
         } else if (bypassed && !intlkActive) {
             btn->setText(QLatin1String("Bypass"));
             btn->setStyleSheet(
                 QLatin1String("background-color: #ccaa00; color: white; font-weight: bold;"));
-        } else {
+        } else { /* bypassed && intlkActive — FPGA logic error */
             U16BIT ev = 0U;
             const S32BIT rc2 = m_wrapper->getAdcValue(p.errAddr, ev);
             if (row < m_cachedErrValues.size()) { m_cachedErrValues[row] = ev; }
-            btn->setText(rc2 == ERR_SUCCESS ? QString::number(ev) : QLatin1String("ERR"));
+            const double errEu = adcToEu(ev, p.euExpression);
+            btn->setText(rc2 == ERR_SUCCESS ? QString::number(errEu, 'f', 3) : QLatin1String("ERR"));
             btn->setStyleSheet(
                 QLatin1String("background-color: #882299; color: white; font-weight: bold;"));
         }

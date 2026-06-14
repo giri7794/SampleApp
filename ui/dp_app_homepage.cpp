@@ -235,7 +235,6 @@ HomePage::HomePage(const QString &username, ProductWrapper *wrapper,
     , m_tblAnalogOut(nullptr)
     , m_lblReadStatus(nullptr)
     , m_lblReadTime(nullptr)
-    , m_prevIntlkStatus(0U)
 {
     initLeds();
     setWindowFlags(windowFlags() & ~Qt::Window);
@@ -501,7 +500,6 @@ void HomePage::populateDocks()
     m_dinParams.clear();
     m_interlockButtons.clear();
     m_cachedErrValues.clear();
-    m_prevIntlkStatus = 0U;
     m_tblParamDisplay->setRowCount(0);
     m_tblSysConfig->setRowCount(0);
     m_tblAnalogOut->setRowCount(0);
@@ -790,61 +788,6 @@ void HomePage::refreshInterlockButtons()
     }
 }
 
-void HomePage::applyInterlockStates(quint16 intlkStatus, quint16 bypassStatus)
-{
-    for (int i = 0; i < m_adcParams.size(); ++i) {
-        if (i >= m_interlockButtons.size()) { break; }
-        QPushButton *btn = m_interlockButtons.at(i);
-        if (!btn) { continue; }
-
-        const AdcParam  &p           = m_adcParams.at(i);
-        /* Bit positions are 1-indexed in the DB; subtract 1 for the bitmask shift. */
-        const unsigned   intlkBitPos  = (static_cast<unsigned>(p.intlkBit)  > 0U)
-                                        ? static_cast<unsigned>(p.intlkBit)  - 1U : 0U;
-        const unsigned   bypassBitPos = (static_cast<unsigned>(p.bypassBit) > 0U)
-                                        ? static_cast<unsigned>(p.bypassBit) - 1U : 0U;
-        const bool intlkActive = (intlkBitPos  < 16U) && (((intlkStatus      >> intlkBitPos)  & 1U) != 0U);
-        const bool bypassed    = (bypassBitPos < 16U) && (((bypassStatus     >> bypassBitPos) & 1U) != 0U);
-        const bool wasActive   = (intlkBitPos  < 16U) && (((m_prevIntlkStatus >> intlkBitPos)  & 1U) != 0U);
-
-        /* Cache error value on rising edge of interlock activation. */
-        if (intlkActive && !wasActive && i < m_cachedErrValues.size()) {
-            U16BIT errVal = 0U;
-            if (m_wrapper->getAdcValue(m_adcParams.at(i).errAddr, errVal) == ERR_SUCCESS) {
-                m_cachedErrValues[i] = errVal;
-            }
-        } else if (!intlkActive && i < m_cachedErrValues.size()) {
-            m_cachedErrValues[i] = 0U;
-        }
-
-        if (!bypassed && !intlkActive) {
-            /* State 1 — normal: Green "Interlock" */
-            btn->setText(QLatin1String("Interlock"));
-            btn->setStyleSheet(
-                QLatin1String("background-color: #22a222; color: white; font-weight: bold;"));
-        } else if (!bypassed && intlkActive) {
-            /* State 2 — fault: Red <error value> */
-            const quint16 ev = (i < m_cachedErrValues.size()) ? m_cachedErrValues.at(i) : 0U;
-            btn->setText(ev > 0U ? QString::number(ev) : QLatin1String("ERR"));
-            btn->setStyleSheet(
-                QLatin1String("background-color: #cc2222; color: white; font-weight: bold;"));
-        } else if (bypassed && !intlkActive) {
-            /* State 3 — bypass: Yellow "Bypass" */
-            btn->setText(QLatin1String("Bypass"));
-            btn->setStyleSheet(
-                QLatin1String("background-color: #ccaa00; color: white; font-weight: bold;"));
-        } else {
-            /* State 4 — bypass + fault: Purple <error value> */
-            const quint16 ev = (i < m_cachedErrValues.size()) ? m_cachedErrValues.at(i) : 0U;
-            btn->setText(ev > 0U ? QString::number(ev) : QLatin1String("ERR"));
-            btn->setStyleSheet(
-                QLatin1String("background-color: #882299; color: white; font-weight: bold;"));
-        }
-    }
-
-    m_prevIntlkStatus = intlkStatus;
-}
-
 /* ------------------------------------------------------------------ */
 /* LED status helpers                                                  */
 /* ------------------------------------------------------------------ */
@@ -1098,16 +1041,11 @@ void HomePage::onBtnResetClicked()
         }
     }
 
-    /* Reset interlock buttons to normal state. */
-    for (QPushButton *btn : m_interlockButtons) {
-        if (btn) {
-            btn->setText(QLatin1String("Interlock"));
-            btn->setStyleSheet(
-                QLatin1String("background-color: #22a222; color: white; font-weight: bold;"));
-        }
-    }
-    m_prevIntlkStatus = 0U;
+    /* Clear cached error values; refreshInterlockButtons will re-read from hardware. */
     m_cachedErrValues.fill(0U);
+
+    /* Read actual interlock and bypass state from hardware — never assume Green. */
+    refreshInterlockButtons();
 }
 
 void HomePage::onBtnReadClicked()

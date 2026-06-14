@@ -19,7 +19,7 @@ if(NOT DEFINED CMAKE_PREFIX_PATH)
     set(CMAKE_PREFIX_PATH "C:/Qt/6.10.2/mingw_64")
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Sql)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Sql Test)
 
 # Include root so headers resolve as "common/...", "ui/...", "module/..."
 include_directories(
@@ -113,3 +113,15 @@ configure_file(${CMAKE_SOURCE_DIR}/settings.ini ${CMAKE_BINARY_DIR}/Debug/settin
 add_executable(${PROJECT_NAME} ${SOURCES})
 
 target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets Qt6::Sql)
+
+# ---- Unit Tests ----
+enable_testing()
+
+add_executable(test_interlockstate
+    tests/unit/test_interlockstate.cpp
+)
+target_include_directories(test_interlockstate PRIVATE ${CMAKE_SOURCE_DIR})
+target_link_libraries(test_interlockstate PRIVATE Qt6::Test)
+set_target_properties(test_interlockstate PROPERTIES AUTOMOC ON)
+
+add_test(NAME InterlockState COMMAND test_interlockstate)

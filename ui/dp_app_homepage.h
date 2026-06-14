@@ -152,16 +152,6 @@ private:
      */
     void refreshInterlockButtons();
 
-    /**
-     * @brief Applies 4-state interlock colours driven by health-packet bitmasks.
-     *
-     * When a channel transitions from not-active to active, reads the errAddr
-     * register once and caches the value in m_cachedErrValues for display.
-     *
-     * @param intlkStatus  Bitmask from health packet: bit N = channel N active.
-     * @param bypassStatus Bitmask from health packet: bit N = channel N bypassed.
-     */
-    void applyInterlockStates(quint16 intlkStatus, quint16 bypassStatus);
 
     /* ------------------------------------------------------------------ */
     /* LED status helpers                                                   */
@@ -291,11 +281,8 @@ private:
     /** @brief Interlock buttons parallel to m_adcParams. */
     QVector<QPushButton *> m_interlockButtons;
 
-    /** @brief Cached error register values, updated on interlock activation. */
+    /** @brief Cached error register values, updated when interlock becomes active. */
     QVector<quint16>    m_cachedErrValues;
-
-    /** @brief Previous interlock status bitmask for edge detection. */
-    quint16             m_prevIntlkStatus;
 
     /* Parameter caches */
     QVector<AdcParam>   m_adcParams;

@@ -4,7 +4,7 @@
  *
  * Layout:
  *   [Interlock Limits]  Lower Limit / Upper Limit (from config)
- *   [Status]            Current Status (live EU value) / Error Value (EU at fault)
+ *   [Status]            Current Status: Clear|Active / Error Value: EU value
  *   [Reset]  [Bypass]
  *
  * Interlock button colour rules (reflected in the parent HomePage):
@@ -41,8 +41,7 @@ public:
      * @param paramName     Parameter name shown in the title bar.
      * @param minimum       Lower threshold from config_adc.minimum.
      * @param maximum       Upper threshold from config_adc.maximum.
-     * @param obsAddr       Observed-value register address (live ADC reading).
-     * @param euExpression  Voltage→EU expression (variable x = voltage).
+     * @param euExpression  Voltage→EU expression used to convert error value for display.
      * @param resetAddr     Interlock reset register address.
      * @param resetBit      Interlock reset bit position (1-indexed).
      * @param bypassAddr    Bypass register address.
@@ -56,7 +55,7 @@ public:
      */
     explicit InterlockDialog(const QString &paramName,
                              double minimum, double maximum,
-                             U16BIT obsAddr, const QString &euExpression,
+                             const QString &euExpression,
                              U16BIT resetAddr,  U8BIT resetBit,
                              U16BIT bypassAddr, U8BIT bypassBit,
                              U16BIT intlkAddr,  U8BIT intlkBit,
@@ -83,7 +82,6 @@ private:
     QString         m_username;
     double          m_minimum;
     double          m_maximum;
-    U16BIT          m_obsAddr;
     QString         m_euExpression;
     U16BIT          m_resetAddr;
     U8BIT           m_resetBit;
@@ -94,8 +92,8 @@ private:
     U16BIT          m_errAddr;
     bool            m_bypassed;
 
-    QLabel      *m_lblCurrentValue; /**< Live EU value from obsAddr. */
-    QLabel      *m_lblErrorValue;   /**< EU value captured at fault, or "—". */
+    QLabel      *m_lblCurrentStatus; /**< "Clear" or "Active" (coloured). */
+    QLabel      *m_lblErrorValue;    /**< EU value at fault time, or "—". */
     QPushButton *m_btnReset;
     QPushButton *m_btnBypass;
 };

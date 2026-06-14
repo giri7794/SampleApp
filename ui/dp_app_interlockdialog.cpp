@@ -112,7 +112,7 @@ static double adcToEu(U16BIT raw, const QString &euExpression)
 
 InterlockDialog::InterlockDialog(const QString &paramName,
                                  double minimum, double maximum,
-                                 U16BIT obsAddr, const QString &euExpression,
+                                 const QString &euExpression,
                                  U16BIT resetAddr,  U8BIT resetBit,
                                  U16BIT bypassAddr, U8BIT bypassBit,
                                  U16BIT intlkAddr,  U8BIT intlkBit,
@@ -125,7 +125,6 @@ InterlockDialog::InterlockDialog(const QString &paramName,
     , m_username(username)
     , m_minimum(minimum)
     , m_maximum(maximum)
-    , m_obsAddr(obsAddr)
     , m_euExpression(euExpression)
     , m_resetAddr(resetAddr)
     , m_resetBit(resetBit)
@@ -135,7 +134,7 @@ InterlockDialog::InterlockDialog(const QString &paramName,
     , m_intlkBit(intlkBit)
     , m_errAddr(errAddr)
     , m_bypassed(false)
-    , m_lblCurrentValue(new QLabel(this))
+    , m_lblCurrentStatus(new QLabel(this))
     , m_lblErrorValue(new QLabel(this))
     , m_btnReset(new QPushButton(QLatin1String("Reset"), this))
     , m_btnBypass(new QPushButton(QLatin1String("Bypass"), this))
@@ -146,19 +145,19 @@ InterlockDialog::InterlockDialog(const QString &paramName,
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
 
     /* Interlock Limits group */
-    QGroupBox   *grpLimits     = new QGroupBox(QLatin1String("Interlock Limits"), this);
-    QFormLayout *limitsLayout  = new QFormLayout(grpLimits);
+    QGroupBox   *grpLimits    = new QGroupBox(QLatin1String("Interlock Limits"), this);
+    QFormLayout *limitsLayout = new QFormLayout(grpLimits);
     limitsLayout->setLabelAlignment(Qt::AlignRight);
-    QLabel *lblLower = new QLabel(QString::number(minimum, 'f', 3), this);
-    QLabel *lblUpper = new QLabel(QString::number(maximum, 'f', 3), this);
-    limitsLayout->addRow(QLatin1String("Lower Limit:"), lblLower);
-    limitsLayout->addRow(QLatin1String("Upper Limit:"), lblUpper);
+    limitsLayout->addRow(QLatin1String("Lower Limit:"),
+                         new QLabel(QString::number(minimum, 'f', 3), this));
+    limitsLayout->addRow(QLatin1String("Upper Limit:"),
+                         new QLabel(QString::number(maximum, 'f', 3), this));
 
     /* Status group */
     QGroupBox   *grpStatus    = new QGroupBox(QLatin1String("Status"), this);
     QFormLayout *statusLayout = new QFormLayout(grpStatus);
     statusLayout->setLabelAlignment(Qt::AlignRight);
-    statusLayout->addRow(QLatin1String("Current Status:"), m_lblCurrentValue);
+    statusLayout->addRow(QLatin1String("Current Status:"), m_lblCurrentStatus);
     statusLayout->addRow(QLatin1String("Error Value:"),    m_lblErrorValue);
 
     /* Control buttons */
@@ -195,27 +194,19 @@ void InterlockDialog::refreshStatus()
     }
     m_bypassed = bypassed;
 
-    /* Current Status — live EU value from obs register. */
-    if (m_wrapper) {
-        U16BIT obsRaw = 0U;
-        const S32BIT rc = m_wrapper->getAdcValue(m_obsAddr, obsRaw);
-        if (rc == ERR_SUCCESS) {
-            const double eu = adcToEu(obsRaw, m_euExpression);
-            m_lblCurrentValue->setText(QString::number(eu, 'f', 3));
-        } else {
-            m_lblCurrentValue->setText(QLatin1String("—"));
-        }
-    } else {
-        m_lblCurrentValue->setText(QLatin1String("—"));
-    }
+    /* Current Status — interlock active/clear flag. */
+    m_lblCurrentStatus->setTextFormat(Qt::RichText);
+    m_lblCurrentStatus->setText(active
+        ? QLatin1String("<b><font color='red'>Active</font></b>")
+        : QLatin1String("<b><font color='green'>Clear</font></b>"));
 
-    /* Error Value — EU value captured at fault time; show only when active. */
+    /* Error Value — EU value captured at fault; "—" when no interlock. */
     if (active && m_wrapper) {
         U16BIT errRaw = 0U;
         const S32BIT rc = m_wrapper->getAdcValue(m_errAddr, errRaw);
         if (rc == ERR_SUCCESS) {
-            const double eu = adcToEu(errRaw, m_euExpression);
-            m_lblErrorValue->setText(QString::number(eu, 'f', 3));
+            m_lblErrorValue->setText(
+                QString::number(adcToEu(errRaw, m_euExpression), 'f', 3));
         } else {
             m_lblErrorValue->setText(QLatin1String("—"));
         }
@@ -223,7 +214,7 @@ void InterlockDialog::refreshStatus()
         m_lblErrorValue->setText(QLatin1String("—"));
     }
 
-    /* Bypass button label reflects current state. */
+    /* Bypass button label reflects current hardware state. */
     m_btnBypass->setText(m_bypassed
         ? QLatin1String("Un-Bypass")
         : QLatin1String("Bypass"));

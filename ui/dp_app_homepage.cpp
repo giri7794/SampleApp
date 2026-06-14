@@ -1005,7 +1005,7 @@ void HomePage::openInterlockDialog(int row)
     const AdcParam &p = m_adcParams.at(row);
 
     InterlockDialog dlg(p.name, p.minimum, p.maximum,
-                        p.obsAddr, p.euExpression,
+                        p.euExpression,
                         p.resetAddr,  p.resetBit,
                         p.bypassAddr, p.bypassBit,
                         p.intlkAddr,  p.intlkBit,

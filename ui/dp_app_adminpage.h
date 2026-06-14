@@ -46,6 +46,13 @@ public slots:
      */
     void onLoadRequested(const QString &filePath);
 
+    /**
+     * @brief Generates DP_APP_REGISTERS.h, .csv, and .json into ./Generated/.
+     *
+     * Connected to btnGenerateFiles in the footer.  Requires the database to be open.
+     */
+    void onGenerateFilesClicked();
+
 private:
     /** @brief Opens filePath, creates tables, upgrades schema, saves summary, and refreshes all tab pages. */
     void openDatabase(const QString &filePath);

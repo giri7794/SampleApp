@@ -27,7 +27,7 @@ int main(int argc, char *argv[])
                      [&loginWin](const QString &username) {
         HomeWindow *homeWin = new HomeWindow(username);
         homeWin->setAttribute(Qt::WA_DeleteOnClose);
-        homeWin->show();
+        homeWin->showMaximized();
         loginWin.close();
     });
 

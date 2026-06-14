@@ -11,6 +11,7 @@
 #include "dp_app_discreteout.h"
 #include "dp_app_discretein.h"
 #include "module/configdb/dp_app_configdb.h"
+#include "module/configdb/dp_app_regfilegenerator.h"
 
 #include "module/logging/dp_wrp_loggingpro.h"
 
@@ -34,6 +35,10 @@ AdminPage::AdminPage(const QString &username, QWidget *parent)
     m_ui->tabWidget->addTab(m_dacPage,         QLatin1String("DAC Configuration"));
     m_ui->tabWidget->addTab(m_discreteOutPage, QLatin1String("Discrete Output Configuration"));
     m_ui->tabWidget->addTab(m_discreteInPage,  QLatin1String("Discrete Input Configuration"));
+
+    /* Generate Register Files button. */
+    connect(m_ui->btnGenerateFiles, &QPushButton::clicked,
+            this, &AdminPage::onGenerateFilesClicked);
 
     /* Forward Load requests from any tab to all tabs. */
     connect(m_adcPage,         &AdcConfigPage::sigLoadRequested,
@@ -114,6 +119,39 @@ void AdminPage::updateFooter()
 /* ------------------------------------------------------------------ */
 /* Public slots                                                        */
 /* ------------------------------------------------------------------ */
+
+void AdminPage::onGenerateFilesClicked()
+{
+    if (!ConfigDatabase::isOpen()) {
+        QMessageBox::warning(this, QLatin1String("Generate Register Files"),
+                             QLatin1String("No configuration database is open."));
+        return;
+    }
+
+    const QString appDir    = QCoreApplication::applicationDirPath();
+    const QString outputDir = appDir + QLatin1String("/Generated");
+
+    QSettings cfg(appDir + QLatin1String("/settings.ini"), QSettings::IniFormat);
+    const QString productId = cfg.value(QLatin1String("product_id"),
+                                        QLatin1String("dp_app")).toString();
+
+    const S32BIT rc = RegisterFileGenerator::generate(outputDir, productId);
+    const std::string un = m_username.toStdString();
+
+    if (rc == ERR_SUCCESS) {
+        LogAction(un.c_str(), "Administrator", "Generate Register Files", "SUCCESS");
+        QMessageBox::information(
+            this,
+            QLatin1String("Generate Register Files"),
+            QString("Register files written to:\n%1").arg(outputDir));
+    } else {
+        LogError("Administrator", "onGenerateFilesClicked", rc);
+        QMessageBox::warning(
+            this,
+            QLatin1String("Generate Register Files"),
+            QString("Failed to generate register files.\nOutput directory: %1").arg(outputDir));
+    }
+}
 
 void AdminPage::onLoadRequested(const QString &filePath)
 {

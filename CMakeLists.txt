@@ -73,6 +73,38 @@ set(SOURCES
     ui/dp_app_discreteout.cpp
     ui/dp_app_discretein.h
     ui/dp_app_discretein.cpp
+
+    # Phase 5.7 — maintenance panel
+    ui/dp_app_maintenancepage.h
+    ui/dp_app_maintenancepage.cpp
+    ui/dp_app_mntmanualtab.h
+    ui/dp_app_mntmanualtab.cpp
+    ui/dp_app_mnterrorlogtab.h
+    ui/dp_app_mnterrorlogtab.cpp
+    ui/dp_app_mntactionlogtab.h
+    ui/dp_app_mntactionlogtab.cpp
+
+    # Phase 5.7 Part 7 — register file generator
+    module/configdb/dp_app_regfilegenerator.h
+    module/configdb/dp_app_regfilegenerator.cpp
+
+    # Phase 5.7 Part 8 — product wrapper
+    module/communication/dp_wrp_productpro.h
+    module/communication/dp_wrp_product.cpp
+
+    # Phase 5.7 Part 9 — home screen
+    ui/dp_app_authdialog.h
+    ui/dp_app_authdialog.cpp
+    ui/dp_app_interlockdialog.h
+    ui/dp_app_interlockdialog.cpp
+    ui/dp_app_acquisitionthread.h
+    ui/dp_app_acquisitionthread.cpp
+    ui/dp_app_homepage.h
+    ui/dp_app_homepage.cpp
+
+    # Phase 5 Part 10 — configuration page (role update + interlock/DAC config)
+    ui/dp_app_configpage.h
+    ui/dp_app_configpage.cpp
 )
 
 configure_file(${CMAKE_SOURCE_DIR}/settings.ini ${CMAKE_BINARY_DIR}/settings.ini COPYONLY)

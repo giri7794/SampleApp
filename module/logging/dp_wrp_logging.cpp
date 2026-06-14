@@ -4,12 +4,17 @@
  *
  * Thread safety:
  *   s_initialized — std::atomic<bool> for lock-free init guard.
- *   s_actionMutex — serialises writes + flush counter for the action file.
- *   s_errorMutex  — serialises writes + flush counter for the error file.
+ *   s_actionMutex — serialises writes, flush counter, and rotation for the action file.
+ *   s_errorMutex  — serialises writes, flush counter, and rotation for the error file.
  *
  * Flush strategy:
  *   Files are flushed after every FLUSH_INTERVAL write calls and
  *   unconditionally on ShutdownLogging().
+ *
+ * Rotation strategy:
+ *   When the current file reaches LOG_MAX_BYTES the file is closed and a new
+ *   one is opened with an incremented three-digit suffix (_001, _002, …).
+ *   The base timestamp never changes during a session.
  */
 
 #include "dp_wrp_loggingpro.h"
@@ -30,15 +35,24 @@
 
 namespace {
 
-static constexpr int FLUSH_INTERVAL = 10;
+static constexpr int       FLUSH_INTERVAL = 10;
+static constexpr long long LOG_MAX_BYTES  = 10LL * 1024LL * 1024LL;
+
+/* Session state — written once at InitializeLogging, read at rotation. */
+static std::string s_productId;
+static std::string s_dailyDirStr;
+static std::string s_actionBaseTime;
+static std::string s_errorBaseTime;
 
 static std::ofstream     s_actionFile;
 static std::ofstream     s_errorFile;
 static std::mutex        s_actionMutex;
 static std::mutex        s_errorMutex;
 static std::atomic<bool> s_initialized(false);
-static int               s_actionCount = 0;
-static int               s_errorCount  = 0;
+static int               s_actionCount     = 0;
+static int               s_errorCount      = 0;
+static int               s_actionFileIndex = 1;
+static int               s_errorFileIndex  = 1;
 
 /* ------------------------------------------------------------------ */
 /* Time helpers                                                        */
@@ -89,6 +103,32 @@ static std::string makeTimestamp(const LocalTime &lt)
     return std::string(buf);
 }
 
+/* ------------------------------------------------------------------ */
+/* File open helpers — called under the respective mutex               */
+/* ------------------------------------------------------------------ */
+
+static bool openActionFile()
+{
+    char idx[8];
+    std::snprintf(idx, sizeof(idx), "_%03d", s_actionFileIndex);
+    namespace fs = std::filesystem;
+    const fs::path p = fs::path(s_dailyDirStr)
+        / (s_productId + "_actions_" + s_actionBaseTime + idx + ".log");
+    s_actionFile.open(p, std::ios::out | std::ios::app);
+    return s_actionFile.is_open();
+}
+
+static bool openErrorFile()
+{
+    char idx[8];
+    std::snprintf(idx, sizeof(idx), "_%03d", s_errorFileIndex);
+    namespace fs = std::filesystem;
+    const fs::path p = fs::path(s_dailyDirStr)
+        / (s_productId + "_error_" + s_errorBaseTime + idx + ".log");
+    s_errorFile.open(p, std::ios::out | std::ios::app);
+    return s_errorFile.is_open();
+}
+
 } /* anonymous namespace */
 
 /* ------------------------------------------------------------------ */
@@ -122,24 +162,23 @@ S32BIT InitializeLogging(const char *productId, const char *baseDir)
         return ERR_FAILURE;
     }
 
-    const fs::path actionPath =
-        dailyDir / (std::string(productId) + "_actions_" + timeBuf + ".log");
-    const fs::path errorPath =
-        dailyDir / (std::string(productId) + "_error_"   + timeBuf + ".log");
+    s_productId       = productId;
+    s_dailyDirStr     = dailyDir.string();
+    s_actionBaseTime  = timeBuf;
+    s_errorBaseTime   = timeBuf;
+    s_actionFileIndex = 1;
+    s_errorFileIndex  = 1;
+    s_actionCount     = 0;
+    s_errorCount      = 0;
 
-    s_actionFile.open(actionPath, std::ios::out | std::ios::app);
-    if (!s_actionFile.is_open()) {
+    if (!openActionFile()) {
         return ERR_FAILURE;
     }
-
-    s_errorFile.open(errorPath, std::ios::out | std::ios::app);
-    if (!s_errorFile.is_open()) {
+    if (!openErrorFile()) {
         s_actionFile.close();
         return ERR_FAILURE;
     }
 
-    s_actionCount = 0;
-    s_errorCount  = 0;
     s_initialized.store(true, std::memory_order_release);
     return ERR_SUCCESS;
 }
@@ -176,6 +215,17 @@ void LogAction(const char *username, const char *uiModule,
     const std::string ts = makeTimestamp(captureLocalTime());
 
     const std::lock_guard<std::mutex> lock(s_actionMutex);
+
+    if (s_actionFile.is_open() &&
+        s_actionFile.tellp() >= static_cast<std::streampos>(LOG_MAX_BYTES))
+    {
+        s_actionFile.flush();
+        s_actionFile.close();
+        ++s_actionFileIndex;
+        s_actionCount = 0;
+        openActionFile(); /* best-effort; writes are lost only on open failure */
+    }
+
     s_actionFile << ts       << ';'
                  << username << ';'
                  << uiModule << ';'
@@ -196,6 +246,17 @@ void LogError(const char *module, const char *function, S32BIT returnValue)
     const std::string ts = makeTimestamp(captureLocalTime());
 
     const std::lock_guard<std::mutex> lock(s_errorMutex);
+
+    if (s_errorFile.is_open() &&
+        s_errorFile.tellp() >= static_cast<std::streampos>(LOG_MAX_BYTES))
+    {
+        s_errorFile.flush();
+        s_errorFile.close();
+        ++s_errorFileIndex;
+        s_errorCount = 0;
+        openErrorFile();
+    }
+
     s_errorFile << ts          << ';'
                 << module      << ';'
                 << function    << ';'

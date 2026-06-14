@@ -17,7 +17,7 @@
 /* ------------------------------------------------------------------ */
 
 const char * const ConfigDatabase::CONNECTION_NAME      = "dp_cfg_db";
-const char * const ConfigDatabase::CURRENT_SCHEMA_VERSION = "1.0";
+const char * const ConfigDatabase::CURRENT_SCHEMA_VERSION = "2.0";
 
 static const char * const CREATE_STMTS[] = {
 
@@ -36,7 +36,9 @@ static const char * const CREATE_STMTS[] = {
     "  bypass_reg_addr          VARCHAR(4)  NOT NULL DEFAULT '0000',"
     "  bypass_bit               INTEGER     NOT NULL DEFAULT 1,"
     "  interlock_reset_reg_addr VARCHAR(4)  NOT NULL DEFAULT '0000',"
-    "  reset_bit                INTEGER     NOT NULL DEFAULT 1"
+    "  reset_bit                INTEGER     NOT NULL DEFAULT 1,"
+    "  min_threshold_reg_addr   VARCHAR(4)  NOT NULL DEFAULT '0000',"
+    "  max_threshold_reg_addr   VARCHAR(4)  NOT NULL DEFAULT '0000'"
     ")",
 
     "CREATE TABLE IF NOT EXISTS config_dac ("
@@ -78,6 +80,21 @@ static const char * const CREATE_STMTS[] = {
     "  db_schema_version TEXT NOT NULL DEFAULT '',"
     "  timestamp         TEXT NOT NULL DEFAULT '',"
     "  summary_json      TEXT NOT NULL DEFAULT ''"
+    ")",
+
+    "CREATE TABLE IF NOT EXISTS config_interlock_limits ("
+    "  parameter_id    INTEGER PRIMARY KEY AUTOINCREMENT,"
+    "  parameter_name  VARCHAR(20) NOT NULL DEFAULT '',"
+    "  user_min        DOUBLE      NOT NULL DEFAULT 0.0,"
+    "  user_max        DOUBLE      NOT NULL DEFAULT 0.0,"
+    "  last_updated    TEXT        NOT NULL DEFAULT ''"
+    ")",
+
+    "CREATE TABLE IF NOT EXISTS config_dac_runtime ("
+    "  parameter_id    INTEGER PRIMARY KEY AUTOINCREMENT,"
+    "  parameter_name  VARCHAR(20) NOT NULL DEFAULT '',"
+    "  user_value      DOUBLE      NOT NULL DEFAULT 0.0,"
+    "  last_updated    TEXT        NOT NULL DEFAULT ''"
     ")"
 };
 
@@ -182,8 +199,9 @@ S32BIT ConfigDatabase::saveSummary(const QString &appDirPath)
                                          QLatin1String("")).toString();
     const QString appMinVer  = cfg.value(QLatin1String("app_min_ver"),
                                          QLatin1String("")).toString();
-    const QString schemaVer  = cfg.value(QLatin1String("db_schema_version"),
-                                         QLatin1String(CURRENT_SCHEMA_VERSION)).toString();
+
+    /* Always use the compiled-in schema version, not the value from settings.ini. */
+    const QString schemaVer  = QLatin1String(CURRENT_SCHEMA_VERSION);
 
     /* Count rows in each config table. */
     QSqlQuery q(db);
@@ -195,10 +213,12 @@ S32BIT ConfigDatabase::saveSummary(const QString &appDirPath)
         return 0;
     };
 
-    const int adcCount = countRows("config_adc");
-    const int dacCount = countRows("config_dac");
-    const int doCount  = countRows("config_discrete_out");
-    const int diCount  = countRows("config_discrete_in");
+    const int adcCount   = countRows("config_adc");
+    const int dacCount   = countRows("config_dac");
+    const int doCount    = countRows("config_discrete_out");
+    const int diCount    = countRows("config_discrete_in");
+    const int ilCount    = countRows("config_interlock_limits");
+    const int drtCount   = countRows("config_dac_runtime");
 
     /* Build summary JSON string. */
     const QString json = QString(
@@ -206,12 +226,16 @@ S32BIT ConfigDatabase::saveSummary(const QString &appDirPath)
                       "\"config_adc\":%2,"
                       "\"config_dac\":%3,"
                       "\"config_discrete_out\":%4,"
-                      "\"config_discrete_in\":%5}"))
+                      "\"config_discrete_in\":%5,"
+                      "\"config_interlock_limits\":%6,"
+                      "\"config_dac_runtime\":%7}"))
         .arg(schemaVer)
         .arg(adcCount)
         .arg(dacCount)
         .arg(doCount)
-        .arg(diCount);
+        .arg(diCount)
+        .arg(ilCount)
+        .arg(drtCount);
 
     const QString ts = QDateTime::currentDateTime().toString(
         QLatin1String("yyyy-MM-dd HH:mm:ss"));
@@ -306,9 +330,10 @@ S32BIT ConfigDatabase::upgradeSchema(const QString &appDirPath)
         return ERR_SUCCESS;
     }
 
-    /* Apply sequential migration scripts from Qt resources. */
+    /* Apply sequential migration scripts from Qt resources.
+     * Each file may contain multiple statements separated by ';'. */
     static const char * const MIGRATION_PATHS[] = {
-        ":/dbScript/migration_1_0_to_1_1.sql",
+        ":/dbScript/migration_1_0_to_2_0.sql",
     };
     static constexpr int MIGRATION_COUNT =
         static_cast<int>(sizeof(MIGRATION_PATHS) / sizeof(MIGRATION_PATHS[0]));
@@ -318,11 +343,17 @@ S32BIT ConfigDatabase::upgradeSchema(const QString &appDirPath)
         if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
             continue; /* script not yet defined — skip */
         }
-        const QString sql = QString::fromUtf8(f.readAll()).trimmed();
+        const QString fileContent = QString::fromUtf8(f.readAll());
         f.close();
-        if (!sql.isEmpty() && !q.exec(sql)) {
-            LogError("Database", "ConfigDatabase::upgradeSchema", ERR_FAILURE);
-            return ERR_FAILURE;
+
+        const QStringList statements = fileContent.split(QLatin1Char(';'));
+        for (const QString &raw : statements) {
+            const QString stmt = raw.trimmed();
+            if (stmt.isEmpty()) { continue; }
+            if (!q.exec(stmt)) {
+                LogError("Database", "ConfigDatabase::upgradeSchema", ERR_FAILURE);
+                return ERR_FAILURE;
+            }
         }
     }
 

@@ -113,9 +113,11 @@ void AdcConfigPage::setupHexValidators()
         m_ui->edtErrValueRegAddr,
         m_ui->edtInterlockRegAddr,
         m_ui->edtBypassRegAddr,
-        m_ui->edtInterlockResetRegAddr
+        m_ui->edtInterlockResetRegAddr,
+        m_ui->edtMinThreshRegAddr,
+        m_ui->edtMaxThreshRegAddr
     };
-    static constexpr int HEX_COUNT = 5;
+    static constexpr int HEX_COUNT = 7;
 
     for (int i = 0; i < HEX_COUNT; ++i) {
         hexEdits[i]->setValidator(v);
@@ -153,6 +155,8 @@ void AdcConfigPage::populateEditor(int row)
     m_ui->spbBypassBit->setValue(rec.value("bypass_bit").toInt());
     m_ui->edtInterlockResetRegAddr->setText(rec.value("interlock_reset_reg_addr").toString());
     m_ui->spbResetBit->setValue(rec.value("reset_bit").toInt());
+    m_ui->edtMinThreshRegAddr->setText(rec.value("min_threshold_reg_addr").toString());
+    m_ui->edtMaxThreshRegAddr->setText(rec.value("max_threshold_reg_addr").toString());
 }
 
 void AdcConfigPage::clearEditor()
@@ -172,6 +176,8 @@ void AdcConfigPage::clearEditor()
     m_ui->spbBypassBit->setValue(1);
     m_ui->edtInterlockResetRegAddr->setText(QLatin1String("0000"));
     m_ui->spbResetBit->setValue(1);
+    m_ui->edtMinThreshRegAddr->setText(QLatin1String("0000"));
+    m_ui->edtMaxThreshRegAddr->setText(QLatin1String("0000"));
 }
 
 bool AdcConfigPage::validateRecord()
@@ -193,9 +199,10 @@ bool AdcConfigPage::validateRecord()
     QLineEdit * const hexEdits[] = {
         m_ui->edtObsValueRegAddr, m_ui->edtErrValueRegAddr,
         m_ui->edtInterlockRegAddr, m_ui->edtBypassRegAddr,
-        m_ui->edtInterlockResetRegAddr
+        m_ui->edtInterlockResetRegAddr,
+        m_ui->edtMinThreshRegAddr, m_ui->edtMaxThreshRegAddr
     };
-    static constexpr int HEX_COUNT = 5;
+    static constexpr int HEX_COUNT = 7;
     for (int i = 0; i < HEX_COUNT; ++i) {
         const bool hexOk = (hexEdits[i]->text().length() == 4);
         setFieldError(hexEdits[i], !hexOk);
@@ -254,8 +261,9 @@ void AdcConfigPage::onAddClicked()
         "(sequence_no,parameter_name,unit,minimum,maximum,eu_expression,"
         " obs_value_reg_addr,err_value_reg_addr,interlock_reg_addr,"
         " interlock_status_bit,bypass_reg_addr,bypass_bit,"
-        " interlock_reset_reg_addr,reset_bit) "
-        "VALUES (1,'','',0.0,0.0,'x','0000','0000','0000',1,'0000',1,'0000',1)"))) {
+        " interlock_reset_reg_addr,reset_bit,"
+        " min_threshold_reg_addr,max_threshold_reg_addr) "
+        "VALUES (1,'','',0.0,0.0,'x','0000','0000','0000',1,'0000',1,'0000',1,'0000','0000')"))) {
         LogError("Database", "AdcConfigPage::onAddClicked", ERR_FAILURE);
         LogAction(un.c_str(), "Administrator", "Add Parameter", "FAILURE");
         QMessageBox::critical(this, QLatin1String("Error"),
@@ -322,8 +330,9 @@ void AdcConfigPage::onDuplicateClicked()
         "(sequence_no,parameter_name,unit,minimum,maximum,eu_expression,"
         " obs_value_reg_addr,err_value_reg_addr,interlock_reg_addr,"
         " interlock_status_bit,bypass_reg_addr,bypass_bit,"
-        " interlock_reset_reg_addr,reset_bit) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"));
+        " interlock_reset_reg_addr,reset_bit,"
+        " min_threshold_reg_addr,max_threshold_reg_addr) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"));
     q.addBindValue(1);
     q.addBindValue(copiedName);
     q.addBindValue(rec.value("unit"));
@@ -338,6 +347,8 @@ void AdcConfigPage::onDuplicateClicked()
     q.addBindValue(rec.value("bypass_bit"));
     q.addBindValue(rec.value("interlock_reset_reg_addr"));
     q.addBindValue(rec.value("reset_bit"));
+    q.addBindValue(rec.value("min_threshold_reg_addr"));
+    q.addBindValue(rec.value("max_threshold_reg_addr"));
 
     const std::string un = m_username.toStdString();
     if (!q.exec()) {
@@ -378,7 +389,8 @@ void AdcConfigPage::onSaveClicked()
         "sequence_no=?,parameter_name=?,unit=?,minimum=?,maximum=?,eu_expression=?,"
         "obs_value_reg_addr=?,err_value_reg_addr=?,interlock_reg_addr=?,"
         "interlock_status_bit=?,bypass_reg_addr=?,bypass_bit=?,"
-        "interlock_reset_reg_addr=?,reset_bit=? "
+        "interlock_reset_reg_addr=?,reset_bit=?,"
+        "min_threshold_reg_addr=?,max_threshold_reg_addr=? "
         "WHERE parameter_id=?"));
     q.addBindValue(m_ui->spbSequenceNo->value());
     q.addBindValue(m_ui->edtParameterName->text().trimmed());
@@ -394,6 +406,8 @@ void AdcConfigPage::onSaveClicked()
     q.addBindValue(m_ui->spbBypassBit->value());
     q.addBindValue(m_ui->edtInterlockResetRegAddr->text().toUpper());
     q.addBindValue(m_ui->spbResetBit->value());
+    q.addBindValue(m_ui->edtMinThreshRegAddr->text().toUpper());
+    q.addBindValue(m_ui->edtMaxThreshRegAddr->text().toUpper());
     q.addBindValue(paramId);
 
     const std::string un = m_username.toStdString();

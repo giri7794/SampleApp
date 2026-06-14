@@ -84,6 +84,12 @@
         <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
        </spacer>
       </item>
+      <item>
+       <widget class="QPushButton" name="btnGenerateFiles">
+        <property name="text"><string>Generate Register Files</string></property>
+        <property name="toolTip"><string>Generate DP_APP_REGISTERS.h / .csv / .json from the active configuration database</string></property>
+       </widget>
+      </item>
      </layout>
     </widget>
    </item>

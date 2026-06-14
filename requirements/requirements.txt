@@ -1290,3 +1290,1681 @@ Before implementation provide:
 6. Error Handling Strategy
 
 STOP and wait for approval.
+
+---
+
+PHASE 5
+PART 7
+MAINTENANCE PANEL
+-----------------
+
+Access Control:
+
+ADMIN role only.
+
+USER role shall not have access.
+
+---
+
+## MENU
+
+Maintenance
+
+---
+
+## SCREEN LAYOUT
+
+QTabWidget
+
+Tabs:
+
+1. Manual Operations
+2. Error Log
+3. Action Log
+
+---
+
+TAB 1
+MANUAL OPERATIONS
+-----------------
+
+Layout:
+
++-------------------------------------------------------------+
+| Sequential Execution | Register Read/Write                 |
++-------------------------------------------------------------+
+| Maintenance Log Viewer (Live Updates)                       |
++-------------------------------------------------------------+
+
+Use splitter-based layout.
+
+---
+
+## REGISTER READ / WRITE
+
+Operation Selection:
+
+Radio Buttons
+
+* Read
+* Write
+
+Inputs:
+
+Register Address
+
+* HEX
+* 4 characters
+* Range: 0000 - FFFF
+
+Write Data
+
+* HEX
+* 4 characters
+* Enabled only for WRITE operation
+
+Action Button:
+
+Read
+or
+Write
+
+Behavior:
+
+READ:
+
+* Read register value
+* Display returned value
+* Log operation
+
+WRITE:
+
+* Write register value
+* Log operation
+
+---
+
+## SEQUENTIAL EXECUTION
+
+Buttons:
+
+Add Row
+Delete Row
+
+Import Sequence
+Export Sequence
+
+Go
+Hold
+Stop
+
+---
+
+## SEQUENCE TABLE
+
+Columns:
+
+Action
+
+* READ
+* WRITE
+
+Register Address
+
+* HEX(4)
+
+Data
+
+* HEX(4)
+
+Delay_ms
+
+* UINT16
+* Minimum 10
+* Default 200
+* Maximum 5000
+
+Data_Count
+
+* UINT16
+
+Sequence_Name
+
+* Maximum 4 characters
+
+---
+
+## SEQUENCE EXECUTION RULES
+
+GO
+
+* Start execution from current row.
+* Execute sequentially.
+
+HOLD
+
+* Pause execution.
+* Maintain current position.
+
+STOP
+
+* Stop execution.
+* Reset to first row.
+
+---
+
+## SEQUENCE IMPORT / EXPORT
+
+File Format:
+
+CSV
+
+Delimiter:
+
+Semicolon (;)
+
+Import:
+
+* Populate sequence table.
+
+Export:
+
+* Save current sequence table.
+
+---
+
+## MAINTENANCE LOGGING
+
+Directory:
+
+./Reports/<yyyy-MM-dd>/
+
+File Name:
+
+<PRODUCT_ID>*SEQ<Sequence_Name>*<hhmmss>.log
+
+Example:
+
+DP-APP-1234_SEQABCD_143210.log
+
+---
+
+## MAINTENANCE LOG FORMAT
+
+Timestamp;
+Operation;
+Register;
+Data;
+Status
+
+Examples:
+
+14:32:10:125;READ;1000;1234;SUCCESS
+
+14:32:15:250;WRITE;1001;00AF;SUCCESS
+
+14:32:18:500;FILE_EXPORT;SEQ01;sequence.csv;SUCCESS
+
+For file operations:
+
+Log file name only.
+
+Do not log full path.
+
+---
+
+## SEQUENCE DATA CAPTURE
+
+If Data_Count > 1:
+
+Perform repeated reads.
+
+Store results in:
+
+<PRODUCT_ID>*SEQ<Sequence_Name>*<hhmmss>.log
+
+Example:
+
+DP-APP-1234_SEQTEMP_143210.log
+
+Each sample shall be logged.
+
+---
+
+## LIVE LOG VIEWER
+
+Display maintenance log entries.
+
+Requirements:
+
+* Auto-scroll enabled
+* Newest entries appended at bottom
+* Read-only view
+
+---
+
+TAB 2
+ERROR LOG
+---------
+
+Purpose:
+
+Browse and view error log files.
+
+Default Directory:
+
+./Reports/<yyyy-MM-dd>/
+
+Features:
+
+* List all error logs for current day
+* Browse alternate folders
+* Open selected log
+* Display in table view
+
+Sorting:
+
+Newest entries displayed first.
+
+---
+
+TAB 3
+ACTION LOG
+----------
+
+Purpose:
+
+Browse and view action log files.
+
+Default Directory:
+
+./Reports/<yyyy-MM-dd>/
+
+Features:
+
+* List all action logs for current day
+* Browse alternate folders
+* Open selected log
+* Display in table view
+
+Sorting:
+
+Newest entries displayed first.
+
+---
+
+## LOG FILE SIZE LIMIT
+
+Action Log:
+
+Maximum 10 MB
+
+Error Log:
+
+Maximum 10 MB
+
+When limit exceeded:
+
+Create next file.
+
+Examples:
+
+DP-APP-1234_actions_142530_001.log
+
+DP-APP-1234_actions_142530_002.log
+
+DP-APP-1234_error_142530_001.log
+
+DP-APP-1234_error_142530_002.log
+
+---
+
+## VALIDATION RULES
+
+Register Address:
+
+* Exactly 4 hexadecimal characters
+
+Data:
+
+* Exactly 4 hexadecimal characters
+
+Delay:
+
+* 10 to 5000 ms
+
+Sequence Name:
+
+* Maximum 4 characters
+* Alphanumeric only
+
+---
+
+## APPROVAL RULE
+
+Before implementation provide:
+
+1. UI Hierarchy
+2. Sequence Execution State Diagram
+3. Maintenance Log Format
+4. Import/Export File Format
+5. File Rotation Strategy
+6. Signal-Slot Architecture
+
+STOP and wait for approval.
+
+---
+
+PHASE 5
+PART 7
+REGISTER FILE GENERATION
+------------------------
+
+Source:
+
+Administrator Configuration Database
+
+Generated Outputs:
+
+<PRODUCT_ID>_REGISTERS.h
+
+<PRODUCT_ID>_REGISTERS.csv
+
+<PRODUCT_ID>_REGISTERS.json
+
+Example:
+
+DP_APP_REGISTERS.h
+
+DP_APP_REGISTERS.csv
+
+DP_APP_REGISTERS.json
+
+---
+
+## PURPOSE
+
+Generate centralized register definitions from:
+
+config_adc
+
+config_dac
+
+config_discrete_out
+
+config_discrete_in
+
+Generated files shall be used by Product Wrapper APIs.
+
+---
+
+## REGISTER FILE CONTENT
+
+Include:
+
+Register Address
+
+Register Purpose
+
+Bit Positions
+
+Parameter Name
+
+Parameter Type
+
+Associated Register Type
+
+Examples:
+
+Observation Register
+
+Error Register
+
+Interlock Register
+
+Bypass Register
+
+Reset Register
+
+Enable Register
+
+Status Register
+
+DAC Register
+
+---
+
+## HEADER FILE REQUIREMENTS
+
+Generate macros only.
+
+Use fixed naming convention.
+
+Keep macro lengths consistent.
+
+Examples:
+
+DP_APP_REG_ADC_PRESSURE_OBS_ADDR
+
+DP_APP_REG_ADC_PRESSURE_ERR_ADDR
+
+DP_APP_REG_ADC_PRESSURE_INTLK_ADDR
+
+DP_APP_REG_ADC_PRESSURE_INTLK_BIT
+
+DP_APP_REG_ADC_PRESSURE_RESET_ADDR
+
+DP_APP_REG_ADC_PRESSURE_RESET_BIT
+
+DP_APP_REG_ADC_PRESSURE_BYPASS_ADDR
+
+DP_APP_REG_ADC_PRESSURE_BYPASS_BIT
+
+Register values shall remain hexadecimal.
+
+Example:
+
+#define DP_APP_REG_ADC_PRESSURE_OBS_ADDR      0x1000
+
+---
+
+## CSV OUTPUT
+
+Columns:
+
+Parameter Name
+
+Register Type
+
+Register Address
+
+Bit Position
+
+Description
+
+---
+
+## JSON OUTPUT
+
+Machine-readable register database.
+
+Include:
+
+Parameter Name
+
+Register Type
+
+Address
+
+Bit Position
+
+Description
+
+---
+
+## ADMINISTRATOR PANEL UPDATE
+
+Add Button:
+
+Generate Register Files
+
+Behavior:
+
+1. Read configuration database
+2. Generate .h file
+3. Generate .csv file
+4. Generate .json file
+5. Store under:
+
+./Generated/
+
+---
+
+PHASE 5
+PART 8
+PRODUCT WRAPPER
+---------------
+
+Replace existing Communication Layer with Product Wrapper.
+
+Files:
+
+<PRODUCT_ID>_WrapperPro.h
+
+<PRODUCT_ID>_Wrapper.cpp
+
+Examples:
+
+DP_APP_WrapperPro.h
+
+DP_APP_Wrapper.cpp
+
+---
+
+## PURPOSE
+
+Provide product-specific APIs.
+
+Hide raw register access from UI.
+
+Use generated register macros.
+
+Use communication module internally.
+
+---
+
+## API NAMING
+
+Prefix:
+
+<PRODUCT_ID>*WRP*
+
+Examples:
+
+DP_APP_WRP_READ_REG
+
+DP_APP_WRP_WRITE_REG
+
+DP_APP_WRP_UPDATE_DAC
+
+DP_APP_WRP_ENABLE_DAC
+
+DP_APP_WRP_DISABLE_DAC
+
+DP_APP_WRP_RESET_INTERLOCK
+
+DP_APP_WRP_BYPASS_INTERLOCK
+
+DP_APP_WRP_ENABLE_DISCRETE_OUT
+
+DP_APP_WRP_DISABLE_DISCRETE_OUT
+
+---
+
+## MINIMUM REQUIRED APIS
+
+Register Operations
+
+READ_REG
+
+WRITE_REG
+
+ADC Operations
+
+GET_ADC_VALUE
+
+GET_ADC_ERROR_VALUE
+
+Interlock Operations
+
+RESET_INTERLOCK
+
+ENABLE_BYPASS
+
+DISABLE_BYPASS
+
+DAC Operations
+
+UPDATE_DAC_VALUE
+
+ENABLE_DAC
+
+DISABLE_DAC
+
+Discrete Output Operations
+
+ENABLE_OUTPUT
+
+DISABLE_OUTPUT
+
+GET_OUTPUT_STATUS
+
+Discrete Input Operations
+
+GET_INPUT_STATUS
+
+---
+
+## DESIGN REQUIREMENT
+
+UI shall never access registers directly.
+
+All register operations shall pass through Product Wrapper.
+
+---
+
+PHASE 5
+PART 9
+HOME SCREEN
+-----------
+
+Use Docking Widget Architecture.
+
+QDockWidget based layout.
+
+---
+
+## TOP CONTROL BAR
+
+Buttons:
+
+Reset
+
+Read
+
+Start Acquisition
+
+Stop Acquisition
+
+---
+
+## BUTTON BEHAVIOR
+
+Reset
+
+* Hardware Reset
+* UI Reset
+
+Read
+
+* Read current values from all configured registers
+
+Start Acquisition
+
+* Start health monitoring thread
+* Read Health Port continuously
+
+Stop Acquisition
+
+* Stop acquisition thread safely
+
+---
+
+## DOCK WIDGETS
+
+1. Discrete Inputs
+
+Display:
+
+Parameter Name
+
+Status LED
+
+---
+
+2. System Configuration
+
+Display:
+
+Parameter Name
+
+Unit
+
+Editable Value
+
+Buttons:
+
+Config
+
+Fetch
+
+Readback Status
+
+SUCCESS / FAILURE
+
+Config:
+
+Write value to register
+
+Requires Authentication
+
+Fetch:
+
+Read value from register
+
+Readback Status:
+
+SUCCESS if
+
+Written Value == Read Value
+
+Otherwise FAILURE
+
+---
+
+3. Parameter Display
+
+Display:
+
+Parameter Name
+
+Unit
+
+Current Value
+
+Interlock Status Button
+
+---
+
+## INTERLOCK POPUP
+
+Display:
+
+Minimum Threshold
+
+Maximum Threshold
+
+Reset Button
+
+Bypass Button
+
+Thresholds are read from configuration database.
+
+---
+
+4. Discrete Outputs
+
+Display:
+
+Parameter Name
+
+ON/OFF Control
+
+Status LED
+
+Operations require authentication.
+
+---
+
+5. Analog Outputs
+
+Display:
+
+Parameter Name
+
+Configured Value
+
+ON/OFF Control
+
+Fetch Button
+
+Configured value shall be obtained from configuration database.
+
+Fetch button shall read latest value from hardware register.
+
+---
+
+## ROLE REQUIREMENTS
+
+USER
+
+View only.
+
+ADMIN
+
+Full control.
+
+---
+
+## APPROVAL RULE
+
+Before implementation provide:
+
+1. Register Generation Strategy
+2. Wrapper API List
+3. Home Screen Docking Layout
+4. Acquisition Thread Design
+5. Authentication Flow
+6. Signal-Slot Architecture
+
+STOP and wait for approval.
+
+---
+
+## USER ROLE UPDATE
+
+Supported Roles:
+
+1. USER
+2. ADMIN
+3. DEVELOPER
+
+---
+
+## ROLE PERMISSIONS
+
+USER
+
+Access:
+
+* Home Screen
+* Read-only monitoring
+* Acquisition Control
+* Interlock Status View
+
+Restrictions:
+
+* No configuration changes
+* No maintenance access
+* No administrator access
+
+---
+
+ADMIN
+
+Access:
+
+* Home Screen
+* Configuration Page
+* Maintenance Page
+
+Permissions:
+
+* Modify Interlock Limits
+* Modify DAC Configuration
+* Execute Maintenance Operations
+* Read/Write Registers
+* Sequence Execution
+* Configuration Backup/Restore
+
+Restrictions:
+
+* No Administrator Page Access
+* No Register File Generation
+* No Database Structure Changes
+
+---
+
+DEVELOPER
+
+Access:
+
+* Home Screen
+* Configuration Page
+* Maintenance Page
+* Administrator Page
+
+Permissions:
+
+* Full System Access
+* Configuration Database Editing
+* Register File Generation
+* Product Wrapper Support Files
+* Database Management
+
+---
+
+PHASE 5
+PART 10
+CONFIGURATION PAGE
+------------------
+
+Access:
+
+ADMIN
+DEVELOPER
+
+---
+
+## PAGE LAYOUT
+
+QTabWidget
+
+Tabs:
+
+1. Interlock Limits
+2. DAC Configuration
+
+All input fields shall be center aligned.
+
+---
+
+TAB 1
+INTERLOCK LIMITS
+----------------
+
+Source:
+
+Administrator Configuration Database
+
+Display:
+
+Parameter Name
+
+Unit
+
+Allowed Minimum
+
+Allowed Maximum
+
+User Minimum
+
+User Maximum
+
+Example:
+
+Pressure | Bar | 0 | 100 | 10 | 90
+
+Temperature | °C | -40 | 150 | 0 | 120
+
+---
+
+## VALIDATION RULES
+
+Allowed Minimum <= User Minimum
+
+Allowed Maximum >= User Maximum
+
+User Minimum < User Maximum
+
+Values outside allowable range shall be rejected.
+
+---
+
+TAB 2
+DAC CONFIGURATION
+-----------------
+
+Source:
+
+Administrator Configuration Database
+
+Display:
+
+Parameter Name
+
+Unit
+
+Allowed Minimum
+
+Allowed Maximum
+
+User Value
+
+Example:
+
+Voltage | V | 0 | 10 | 5.5
+
+Current | A | 0 | 20 | 12.0
+
+---
+
+## VALIDATION RULES
+
+Allowed Minimum <= User Value <= Allowed Maximum
+
+Invalid values shall be rejected.
+
+---
+
+## BUTTONS
+
+Update
+
+Verify
+
+---
+
+## UPDATE
+
+Write all configured values to hardware.
+
+Interlock Limits:
+
+Write minimum and maximum thresholds.
+
+DAC Configuration:
+
+Write configured DAC values.
+
+All operations shall use Product Wrapper APIs.
+
+---
+
+## VERIFY
+
+Read values back from hardware.
+
+Compare:
+
+Written Value
+
+vs
+
+Readback Value
+
+Verification Result:
+
+SUCCESS
+
+FAILURE
+
+---
+
+## VERIFICATION STATUS
+
+Display per parameter.
+
+Values:
+
+SUCCESS
+
+FAILURE
+
+---
+
+## LIVE LOG PANEL
+
+Display at bottom using splitter.
+
+Format:
+
+Timestamp
+
+Parameter Name
+
+Written Value
+
+Readback Value
+
+Result
+
+Examples:
+
+14:20:10;Pressure_Min;10;10;MATCH
+
+14:20:11;Pressure_Max;90;90;MATCH
+
+14:20:15;DAC_Output;5.5;5.4;MISMATCH
+
+---
+
+## CONFIGURATION BACKUP
+
+Upon successful Update:
+
+1. Store configuration in database.
+
+2. Create additional tables:
+
+config_interlock_limits
+
+config_dac_runtime
+
+3. Update config_summary.
+
+4. Update timestamp.
+
+5. Commit transaction.
+
+---
+
+## DATABASE TABLES
+
+config_interlock_limits
+
+Fields:
+
+parameter_id
+parameter_name
+user_min
+user_max
+last_updated
+
+config_dac_runtime
+
+Fields:
+
+parameter_id
+parameter_name
+user_value
+last_updated
+
+---
+
+## CONFIGURATION SUMMARY UPDATE
+
+Update summary_json with:
+
+config_interlock_limits
+
+config_dac_runtime
+
+Example:
+
+{
+"schema_version":"1.0",
+"config_adc":25,
+"config_dac":8,
+"config_discrete_out":12,
+"config_discrete_in":16,
+"config_interlock_limits":25,
+"config_dac_runtime":8
+}
+
+---
+
+## APPROVAL RULE
+
+Before implementation provide:
+
+1. Role Permission Matrix
+2. Configuration Database Schema
+3. Update/Verify Sequence Flow
+4. Validation Strategy
+5. Backup Strategy
+6. UI Hierarchy
+
+STOP and wait for approval.
+
+---
+
+## UI/UX CORRECTIONS
+
+APPLICATION STARTUP
+
+Application shall open in maximized mode by default.
+
+Example:
+
+showMaximized()
+
+Do not start in normal window mode.
+
+---
+
+## CONFIGURATION PAGE CORRECTIONS
+
+TABLE COLUMN SIZING
+
+Do not stretch all columns.
+
+Use fixed column widths.
+
+Recommended:
+
+Parameter Name      : 180 px
+Unit                : 80 px
+Allowed Minimum     : 120 px
+Allowed Maximum     : 120 px
+User Minimum        : 120 px
+User Maximum        : 120 px
+
+Center align all values except Parameter Name.
+
+---
+
+## INTERLOCK LIMITS TAB
+
+Populate rows automatically using ADC configuration table.
+
+Source:
+
+config_adc
+
+Populate:
+
+Parameter Name
+Unit
+Allowed Minimum
+Allowed Maximum
+
+User fields remain editable.
+
+User Minimum
+User Maximum
+
+---
+
+STATUS COLUMN
+
+Remove Status column.
+
+Verification results shall not be displayed in table.
+
+---
+
+CONFIGURATION STATUS PANEL
+
+Rename:
+
+Live Log
+
+To:
+
+Configuration Status
+
+---
+
+CONFIGURATION STATUS FORMAT
+
+Display:
+
+Time
+Parameter
+Written Value
+Readback Value
+Status
+
+Example:
+
+14:22:10;Pressure;10;10;MATCH
+
+14:22:15;Temperature;120;118;MISMATCH
+
+Newest entry appended to bottom.
+
+---
+
+CONFIGURATION STATUS FILE LOGGING
+
+Log all update and verify operations.
+
+Directory:
+
+./Reports/<yyyy-MM-dd>/
+
+File Name:
+
+<PRODUCT_ID>*configuration*<hhmmss>.log
+
+Format:
+
+hh:mm:ss:zzz;
+parameter_name;
+written_value;
+readback_value;
+MATCH/MISMATCH
+
+---
+
+## HOME SCREEN CORRECTIONS
+
+BUTTON LOCATION
+
+Move controls to bottom area.
+
+Buttons:
+
+Reset
+
+Read
+
+Start Acquisition
+
+Stop Acquisition
+
+---
+
+HEALTH STATUS PROCESSING
+
+Do not create a separate Health Status display.
+
+Health packet contains:
+
+ADC status
+
+DAC status
+
+Interlock status
+
+Discrete status
+
+Health acquisition thread shall update existing UI controls directly.
+
+No dedicated health widget required.
+
+---
+
+TABLE COLUMN WIDTHS
+
+Avoid automatic stretching.
+
+Use fixed column widths.
+
+Parameter Name : 180 px
+Unit : 80 px
+Value : 120 px
+Status : 100 px
+
+Allow remaining area to stay unused.
+
+---
+
+PARAMETER DISPLAY PANEL
+
+INTERLOCK BUTTON BEHAVIOR
+
+Normal State:
+
+Button Color:
+Green
+
+Button Text:
+NORMAL
+
+Interlock State:
+
+Button Color:
+Red
+
+Button Text: <Error Value>
+
+Example:
+
+125.6
+
+---
+
+INTERLOCK POPUP UPDATE
+
+Add:
+
+Status Group
+
+Fields:
+
+Current Status
+
+Error Value
+
+Minimum Threshold
+
+Maximum Threshold
+
+Buttons:
+
+Reset
+
+Bypass
+
+---
+
+DEFAULT HOME SCREEN LAYOUT
+
++------------------------------------------------------+
+| Discrete Inputs      | Parameter Display             |
+|                      |                               |
++----------------------+                               |
+| Analog Outputs       |                               |
+|                      |                               |
++----------------------+-------------------------------+
+| System Configuration | Discrete Outputs              |
+|                      |                               |
++------------------------------------------------------+
+
+Parameter Display shall receive the largest screen area.
+
+Discrete Inputs and Analog Outputs shall share the left side.
+
+System Configuration and Discrete Outputs shall occupy the bottom row.
+
+---
+
+DOCKING REQUIREMENT
+
+Default layout shall follow the arrangement above.
+
+User may rearrange dock widgets.
+
+Provide:
+
+Reset Layout
+
+option to restore default docking arrangement.
+
+---
+
+HOME SCREEN UPDATE
+INTERLOCK STATUS INDICATION
+---------------------------
+
+Interlock status shall be represented using a push button.
+
+States:
+
+1. No Bypass + No Interlock
+
+Color:
+Green
+
+Text:
+Interlock
+
+2. No Bypass + Interlock
+
+Color:
+Red
+
+Text: <Error Value>
+
+3. Bypass + No Interlock
+
+Color:
+Yellow
+
+Text:
+Bypass
+
+4. Bypass + Interlock
+
+Color:
+Purple
+
+Text: <Error Value>
+
+Status shall be updated continuously from health packet data.
+
+---
+
+## LED STATUS ICONS
+
+Use image resources.
+
+Resources:
+
+resources/images/led_red.png
+
+resources/images/led_green.png
+
+resources/images/led_grey.png
+
+Applications:
+
+Discrete Inputs
+
+Discrete Outputs
+
+Communication Status
+
+Acquisition Status
+
+Any binary status indication
+
+Use icons instead of text where possible.
+
+---
+
+## CONFIGURATION PAGE UPDATE
+
+Add first tab:
+
+Communication Configuration
+
+Tab Order:
+
+1. Communication Configuration
+2. Interlock Limits
+3. DAC Configuration
+
+---
+
+## COMMUNICATION CONFIGURATION
+
+Configuration Port
+
+Fields:
+
+Port Name
+
+Baud Rate
+
+Data Bits
+
+Stop Bits
+
+Parity
+
+---
+
+Health Status Port
+
+Fields:
+
+Port Name
+
+Baud Rate
+
+Data Bits
+
+Stop Bits
+
+Parity
+
+---
+
+Default Values:
+
+Read from settings.ini
+
+Allow user modification.
+
+Save updated values to configuration database.
+
+---
+
+## HEALTH STATUS PROTOCOL UPDATE
+
+Packet Format:
+
+<A5><A5>
+<BoardId_LSB><BoardId_MSB> <ADC Data> <DAC Data> <Interlock Status> <Bypass Status> <Discrete Input Status> <Discrete Output Status>
+<CHK_LSB><CHK_MSB>
+
+---
+
+## BOARD ID
+
+Do not hard-code.
+
+Read from:
+
+settings.ini
+
+Example:
+
+board_id=7547
+
+---
+
+## DATA SIZE
+
+FPGA Register Size:
+
+16 bits
+
+All register values shall be processed as UINT16.
+
+---
+
+## CHECKSUM
+
+Checksum includes:
+
+Header
+
+Board ID
+
+Payload
+
+Checksum transmitted as:
+
+<CHK_LSB><CHK_MSB>
+
+---
+
+## SIMULATION MODE UPDATE
+
+Health Packet Generator
+
+Requirements:
+
+Generate valid packet structure.
+
+Generate realistic random values.
+
+Generate:
+
+ADC Values
+
+DAC Values
+
+Interlock States
+
+Bypass States
+
+Discrete Input States
+
+Discrete Output States
+
+---
+
+## ACQUISITION UPDATE
+
+Acquisition Interval:
+
+10 ms
+
+Simulation mode shall support continuous packet generation.
+
+All received packets shall be logged.
+
+---
+
+## HOME SCREEN READ BUTTON
+
+Purpose:
+
+Immediate hardware verification.
+
+Behavior:
+
+Read all configured registers once.
+
+Update all Home Screen widgets.
+
+Do not start acquisition thread.
+
+Use Product Wrapper APIs.
+
+Simulation Mode:
+
+May use random values or incrementing counters.
+
+---
+
+## MINIMUM VALIDATION TARGET
+
+Objective:
+
+Complete communication validation within 4 hours.
+
+Priority Order:
+
+1. Serial Communication
+2. Register Read
+3. Register Write
+4. Maintenance Panel Validation
+5. Home Screen Read Function
+6. Configuration Update/Verify
+7. Acquisition Thread Validation

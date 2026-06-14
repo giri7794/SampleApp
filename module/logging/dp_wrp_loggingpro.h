@@ -10,11 +10,13 @@
  *   3. Call ShutdownLogging() once at application shutdown.
  *
  * Log files are created under:
- *   <baseDir>/<yyyy-MM-dd>/<productId>_actions_<hhmmss>.log
- *   <baseDir>/<yyyy-MM-dd>/<productId>_error_<hhmmss>.log
+ *   <baseDir>/<yyyy-MM-dd>/<productId>_actions_<hhmmss>_001.log
+ *   <baseDir>/<yyyy-MM-dd>/<productId>_error_<hhmmss>_001.log
  *
- * Files are opened once and kept open.  Records are flushed every
- * FLUSH_INTERVAL writes and on ShutdownLogging().
+ * When a file reaches 10 MB a new file is opened automatically:
+ *   <productId>_actions_<hhmmss>_002.log, _003.log, …
+ *
+ * Records are flushed every FLUSH_INTERVAL writes and on ShutdownLogging().
  */
 
 #ifndef DP_WRP_LOGGINGPRO_H

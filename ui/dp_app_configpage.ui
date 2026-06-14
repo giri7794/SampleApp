@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ConfigurationPage</class>
+ <widget class="QWidget" name="ConfigurationPage">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>900</width><height>650</height></rect>
+  </property>
+  <layout class="QVBoxLayout" name="rootLayout">
+   <property name="leftMargin"><number>4</number></property>
+   <property name="topMargin"><number>4</number></property>
+   <property name="rightMargin"><number>4</number></property>
+   <property name="bottomMargin"><number>4</number></property>
+   <property name="spacing"><number>4</number></property>
+
+   <!-- Main splitter: tab widget (top) + configuration status (bottom) -->
+   <item>
+    <widget class="QSplitter" name="splitterMain">
+     <property name="orientation"><enum>Qt::Vertical</enum></property>
+     <property name="childrenCollapsible"><bool>false</bool></property>
+
+     <!-- Top pane: tab widget -->
+     <widget class="QTabWidget" name="tabWidget">
+      <property name="currentIndex"><number>0</number></property>
+
+      <!-- Tab 0: Communication Configuration (NEW — inserted first) -->
+      <widget class="QWidget" name="tabCommConfig">
+       <attribute name="title"><string>Communication Configuration</string></attribute>
+       <layout class="QVBoxLayout" name="commConfigLayout">
+        <property name="leftMargin"><number>8</number></property>
+        <property name="topMargin"><number>8</number></property>
+        <property name="rightMargin"><number>8</number></property>
+        <property name="bottomMargin"><number>8</number></property>
+        <property name="spacing"><number>8</number></property>
+
+        <!-- Two group boxes side by side -->
+        <item>
+         <layout class="QHBoxLayout" name="commPortsRow">
+          <property name="spacing"><number>12</number></property>
+
+          <!-- Config Port group -->
+          <item>
+           <widget class="QGroupBox" name="grpConfigPort">
+            <property name="title"><string>Configuration Port</string></property>
+            <layout class="QFormLayout" name="cfgPortForm">
+             <property name="labelAlignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+             <property name="horizontalSpacing"><number>8</number></property>
+             <property name="verticalSpacing"><number>6</number></property>
+             <item row="0" column="0">
+              <widget class="QLabel" name="lblConfigPortName">
+               <property name="text"><string>Port Name:</string></property>
+              </widget>
+             </item>
+             <item row="0" column="1">
+              <widget class="QLineEdit" name="edtConfigPortName">
+               <property name="placeholderText"><string>e.g. COM3 or /dev/ttyS0</string></property>
+               <property name="minimumWidth"><number>160</number></property>
+              </widget>
+             </item>
+             <item row="1" column="0">
+              <widget class="QLabel" name="lblConfigBaud">
+               <property name="text"><string>Baud Rate:</string></property>
+              </widget>
+             </item>
+             <item row="1" column="1">
+              <widget class="QComboBox" name="cmbConfigBaud">
+               <item><property name="text"><string>9600</string></property></item>
+               <item><property name="text"><string>19200</string></property></item>
+               <item><property name="text"><string>38400</string></property></item>
+               <item><property name="text"><string>57600</string></property></item>
+               <item><property name="text"><string>115200</string></property></item>
+               <item><property name="text"><string>230400</string></property></item>
+              </widget>
+             </item>
+             <item row="2" column="0">
+              <widget class="QLabel" name="lblConfigDataBits">
+               <property name="text"><string>Data Bits:</string></property>
+              </widget>
+             </item>
+             <item row="2" column="1">
+              <widget class="QComboBox" name="cmbConfigDataBits">
+               <item><property name="text"><string>8</string></property></item>
+               <item><property name="text"><string>7</string></property></item>
+              </widget>
+             </item>
+             <item row="3" column="0">
+              <widget class="QLabel" name="lblConfigStopBits">
+               <property name="text"><string>Stop Bits:</string></property>
+              </widget>
+             </item>
+             <item row="3" column="1">
+              <widget class="QComboBox" name="cmbConfigStopBits">
+               <item><property name="text"><string>1</string></property></item>
+               <item><property name="text"><string>2</string></property></item>
+              </widget>
+             </item>
+             <item row="4" column="0">
+              <widget class="QLabel" name="lblConfigParity">
+               <property name="text"><string>Parity:</string></property>
+              </widget>
+             </item>
+             <item row="4" column="1">
+              <widget class="QComboBox" name="cmbConfigParity">
+               <item><property name="text"><string>None</string></property></item>
+               <item><property name="text"><string>Even</string></property></item>
+               <item><property name="text"><string>Odd</string></property></item>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+
+          <!-- Health Port group -->
+          <item>
+           <widget class="QGroupBox" name="grpHealthPort">
+            <property name="title"><string>Health Port</string></property>
+            <layout class="QFormLayout" name="healthPortForm">
+             <property name="labelAlignment"><set>Qt::AlignRight|Qt::AlignVCenter</set></property>
+             <property name="horizontalSpacing"><number>8</number></property>
+             <property name="verticalSpacing"><number>6</number></property>
+             <item row="0" column="0">
+              <widget class="QLabel" name="lblHealthPortName">
+               <property name="text"><string>Port Name:</string></property>
+              </widget>
+             </item>
+             <item row="0" column="1">
+              <widget class="QLineEdit" name="edtHealthPortName">
+               <property name="placeholderText"><string>e.g. COM4 or /dev/ttyS1</string></property>
+               <property name="minimumWidth"><number>160</number></property>
+              </widget>
+             </item>
+             <item row="1" column="0">
+              <widget class="QLabel" name="lblHealthBaud">
+               <property name="text"><string>Baud Rate:</string></property>
+              </widget>
+             </item>
+             <item row="1" column="1">
+              <widget class="QComboBox" name="cmbHealthBaud">
+               <item><property name="text"><string>9600</string></property></item>
+               <item><property name="text"><string>19200</string></property></item>
+               <item><property name="text"><string>38400</string></property></item>
+               <item><property name="text"><string>57600</string></property></item>
+               <item><property name="text"><string>115200</string></property></item>
+               <item><property name="text"><string>230400</string></property></item>
+              </widget>
+             </item>
+             <item row="2" column="0">
+              <widget class="QLabel" name="lblHealthDataBits">
+               <property name="text"><string>Data Bits:</string></property>
+              </widget>
+             </item>
+             <item row="2" column="1">
+              <widget class="QComboBox" name="cmbHealthDataBits">
+               <item><property name="text"><string>8</string></property></item>
+               <item><property name="text"><string>7</string></property></item>
+              </widget>
+             </item>
+             <item row="3" column="0">
+              <widget class="QLabel" name="lblHealthStopBits">
+               <property name="text"><string>Stop Bits:</string></property>
+              </widget>
+             </item>
+             <item row="3" column="1">
+              <widget class="QComboBox" name="cmbHealthStopBits">
+               <item><property name="text"><string>1</string></property></item>
+               <item><property name="text"><string>2</string></property></item>
+              </widget>
+             </item>
+             <item row="4" column="0">
+              <widget class="QLabel" name="lblHealthParity">
+               <property name="text"><string>Parity:</string></property>
+              </widget>
+             </item>
+             <item row="4" column="1">
+              <widget class="QComboBox" name="cmbHealthParity">
+               <item><property name="text"><string>None</string></property></item>
+               <item><property name="text"><string>Even</string></property></item>
+               <item><property name="text"><string>Odd</string></property></item>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+
+         </layout>
+        </item>
+
+        <!-- Apply button row -->
+        <item>
+         <layout class="QHBoxLayout" name="commApplyRow">
+          <item>
+           <spacer name="commApplySpacer">
+            <property name="orientation"><enum>Qt::Horizontal</enum></property>
+            <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnCommApply">
+            <property name="text"><string>Apply</string></property>
+            <property name="minimumWidth"><number>100</number></property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+
+        <!-- Vertical spacer to push controls to top -->
+        <item>
+         <spacer name="commVSpacer">
+          <property name="orientation"><enum>Qt::Vertical</enum></property>
+          <property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property>
+         </spacer>
+        </item>
+
+       </layout>
+      </widget>
+
+      <!-- Tab 1: Interlock Limits -->
+      <widget class="QWidget" name="tabInterlockLimits">
+       <attribute name="title"><string>Interlock Limits</string></attribute>
+       <layout class="QVBoxLayout" name="interlockLayout">
+        <property name="leftMargin"><number>0</number></property>
+        <property name="topMargin"><number>4</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+        <item>
+         <widget class="QTableWidget" name="tblInterlockLimits">
+          <property name="selectionMode"><enum>QAbstractItemView::NoSelection</enum></property>
+          <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+          <property name="alternatingRowColors"><bool>true</bool></property>
+          <property name="showGrid"><bool>true</bool></property>
+          <property name="verticalScrollMode"><enum>QAbstractItemView::ScrollPerPixel</enum></property>
+          <column><property name="text"><string>Parameter Name</string></property></column>
+          <column><property name="text"><string>Unit</string></property></column>
+          <column><property name="text"><string>Allowed Minimum</string></property></column>
+          <column><property name="text"><string>Allowed Maximum</string></property></column>
+          <column><property name="text"><string>User Minimum</string></property></column>
+          <column><property name="text"><string>User Maximum</string></property></column>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+
+      <!-- Tab 2: DAC Configuration -->
+      <widget class="QWidget" name="tabDacConfig">
+       <attribute name="title"><string>DAC Configuration</string></attribute>
+       <layout class="QVBoxLayout" name="dacLayout">
+        <property name="leftMargin"><number>0</number></property>
+        <property name="topMargin"><number>4</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+        <item>
+         <widget class="QTableWidget" name="tblDacConfig">
+          <property name="selectionMode"><enum>QAbstractItemView::NoSelection</enum></property>
+          <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+          <property name="alternatingRowColors"><bool>true</bool></property>
+          <property name="showGrid"><bool>true</bool></property>
+          <property name="verticalScrollMode"><enum>QAbstractItemView::ScrollPerPixel</enum></property>
+          <column><property name="text"><string>Parameter Name</string></property></column>
+          <column><property name="text"><string>Unit</string></property></column>
+          <column><property name="text"><string>Allowed Minimum</string></property></column>
+          <column><property name="text"><string>Allowed Maximum</string></property></column>
+          <column><property name="text"><string>User Value</string></property></column>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+
+     </widget><!-- end QTabWidget -->
+
+     <!-- Bottom pane: configuration status -->
+     <widget class="QGroupBox" name="grpLiveLog">
+      <property name="title"><string>Configuration Status</string></property>
+      <property name="minimumHeight"><number>100</number></property>
+      <layout class="QVBoxLayout" name="logLayout">
+       <property name="leftMargin"><number>4</number></property>
+       <property name="topMargin"><number>4</number></property>
+       <property name="rightMargin"><number>4</number></property>
+       <property name="bottomMargin"><number>4</number></property>
+       <item>
+        <widget class="QPlainTextEdit" name="edtLiveLog">
+         <property name="readOnly"><bool>true</bool></property>
+         <property name="lineWrapMode"><enum>QPlainTextEdit::NoWrap</enum></property>
+         <property name="maximumBlockCount"><number>1000</number></property>
+         <property name="font">
+          <font><family>Courier New</family><pointsize>9</pointsize></font>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+
+    </widget><!-- end QSplitter -->
+   </item>
+
+   <!-- Footer bar -->
+   <item>
+    <widget class="QFrame" name="ftrBar">
+     <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
+     <property name="frameShadow"><enum>QFrame::Raised</enum></property>
+     <property name="minimumHeight"><number>36</number></property>
+     <property name="maximumHeight"><number>36</number></property>
+     <layout class="QHBoxLayout" name="ftrLayout">
+      <property name="leftMargin"><number>6</number></property>
+      <property name="topMargin"><number>2</number></property>
+      <property name="rightMargin"><number>6</number></property>
+      <property name="bottomMargin"><number>2</number></property>
+      <property name="spacing"><number>6</number></property>
+      <item>
+       <widget class="QLabel" name="lblFooterStatus">
+        <property name="text"><string>—</string></property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="ftrSpacer">
+        <property name="orientation"><enum>Qt::Horizontal</enum></property>
+        <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnUpdate">
+        <property name="text"><string>Update</string></property>
+        <property name="minimumWidth"><number>80</number></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="btnVerify">
+        <property name="text"><string>Verify</string></property>
+        <property name="minimumWidth"><number>80</number></property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

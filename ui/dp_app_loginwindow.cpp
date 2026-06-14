@@ -26,8 +26,9 @@ struct Credential
 };
 
 static const Credential s_credentials[] = {
-    { "admin", "admin" },
-    { "user",  "user"  }
+    { "admin",     "admin"     },
+    { "user",      "user"      },
+    { "developer", "developer" }
 };
 
 static constexpr int CREDENTIAL_COUNT =
@@ -58,6 +59,7 @@ LoginWindow::LoginWindow(QWidget *parent)
 
     m_ui->cmbUsername->addItem(QLatin1String("admin"));
     m_ui->cmbUsername->addItem(QLatin1String("user"));
+    m_ui->cmbUsername->addItem(QLatin1String("developer"));
     m_ui->cmbUsername->setCurrentIndex(0); /* default: admin */
 
     connect(m_ui->btnLogin,    &QPushButton::clicked,

@@ -65,26 +65,31 @@ void AcquisitionThread::run()
 /* Health log                                                          */
 /* ------------------------------------------------------------------ */
 
+QString AcquisitionThread::buildNewHealthLogPath() const
+{
+    const QString appDir  = QCoreApplication::applicationDirPath();
+    const QString dateDir = QDate::currentDate().toString(QLatin1String("yyyy-MM-dd"));
+    const QString dir     = appDir + QLatin1String("/Reports/") + dateDir;
+    QDir().mkpath(dir);
+    const QString ts = QTime::currentTime().toString(QLatin1String("hhmmss"));
+    return dir + QLatin1String("/dp_app_health_") + ts + QLatin1String(".log");
+}
+
 void AcquisitionThread::writeHealthLog(const HealthPacket &pkt)
 {
-    /* Build log path on first write (one file per thread run). */
     if (m_healthLogPath.isEmpty()) {
-        const QString appDir  = QCoreApplication::applicationDirPath();
-        const QString dateDir = QDate::currentDate().toString(QLatin1String("yyyy-MM-dd"));
-        const QString dir     = appDir + QLatin1String("/Reports/") + dateDir;
-        QDir().mkpath(dir);
-        const QString ts      = QTime::currentTime().toString(QLatin1String("hhmmss"));
-        m_healthLogPath = dir + QLatin1String("/dp_app_health_") + ts + QLatin1String(".log");
+        m_healthLogPath = buildNewHealthLogPath();
     }
 
     QFile f(m_healthLogPath);
     if (!f.open(QIODevice::Append | QIODevice::Text)) { return; }
 
-    /* Rotate at 10 MB to avoid runaway file growth at 10 ms intervals. */
+    /* Rotate at 10 MB — open a new file and write the current record into it. */
     if (f.size() > 10LL * 1024LL * 1024LL) {
         f.close();
-        m_healthLogPath.clear(); /* next call opens a new file */
-        return;
+        m_healthLogPath = buildNewHealthLogPath();
+        f.setFileName(m_healthLogPath);
+        if (!f.open(QIODevice::Append | QIODevice::Text)) { return; }
     }
 
     QTextStream out(&f);

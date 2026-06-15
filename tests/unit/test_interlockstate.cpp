@@ -16,8 +16,7 @@
 #include <QString>
 #include <QVector>
 
-#include <cstdlib>
-#include <cmath>
+#include "common/EuExprParser.h"
 
 /* ------------------------------------------------------------------ */
 /* Replicate production logic under test                               */
@@ -45,63 +44,6 @@ static bool extractBit(quint16 reg, quint8 bit1indexed)
 {
     if (bit1indexed == 0U || bit1indexed > 16U) { return false; }
     return ((reg & static_cast<quint16>(1U << (static_cast<unsigned>(bit1indexed) - 1U))) != 0U);
-}
-
-/* EU expression evaluator — mirrors interlockdialog.cpp and homepage.cpp. */
-namespace {
-struct EuParser {
-    const char *pos;
-    double      xVal;
-    bool        ok;
-    explicit EuParser(const char *s, double x) : pos(s), xVal(x), ok(true) {}
-
-    void skipWs() { while (*pos == ' ' || *pos == '\t') { ++pos; } }
-
-    double parseExpr() {
-        double v = parseTerm(); skipWs();
-        while (*pos == '+' || *pos == '-') {
-            char op = *pos++;
-            double r = parseTerm();
-            v = (op == '+') ? v + r : v - r;
-            skipWs();
-        }
-        return v;
-    }
-    double parseTerm() {
-        double v = parseFactor(); skipWs();
-        while (*pos == '*' || *pos == '/') {
-            char op = *pos++;
-            double r = parseFactor();
-            if (op == '/') { if (r == 0.0) { ok = false; return 0.0; } v /= r; }
-            else { v *= r; }
-            skipWs();
-        }
-        return v;
-    }
-    double parseFactor() {
-        skipWs();
-        if (*pos == '-') { ++pos; return -parseFactor(); }
-        if (*pos == '(') { ++pos; double v = parseExpr(); skipWs(); if (*pos == ')') ++pos; return v; }
-        if (*pos == 'x' || *pos == 'X') { ++pos; return xVal; }
-        if (*pos == '.' || (*pos >= '0' && *pos <= '9')) {
-            char *e = nullptr;
-            double v = std::strtod(pos, &e);
-            if (e == pos) { ok = false; return 0.0; }
-            pos = e; return v;
-        }
-        ok = false; return 0.0;
-    }
-};
-} /* namespace */
-
-static double adcToEu(quint16 raw, const QString &expr)
-{
-    const double voltage = static_cast<double>(raw & 0x0FFFu) * 2.5 / 4095.0;
-    if (expr.isEmpty()) { return voltage; }
-    const QByteArray u = expr.toUtf8();
-    EuParser p(u.constData(), voltage);
-    const double result = p.parseExpr();
-    return p.ok ? result : voltage;
 }
 
 /* ------------------------------------------------------------------ */

@@ -123,5 +123,33 @@ add_executable(test_interlockstate
 target_include_directories(test_interlockstate PRIVATE ${CMAKE_SOURCE_DIR})
 target_link_libraries(test_interlockstate PRIVATE Qt6::Test)
 set_target_properties(test_interlockstate PROPERTIES AUTOMOC ON)
-
 add_test(NAME InterlockState COMMAND test_interlockstate)
+
+add_executable(test_checksum
+    tests/unit/test_checksum.cpp
+    common/Checksum.cpp
+)
+target_include_directories(test_checksum PRIVATE ${CMAKE_SOURCE_DIR})
+target_link_libraries(test_checksum PRIVATE Qt6::Test)
+set_target_properties(test_checksum PROPERTIES AUTOMOC ON)
+add_test(NAME Checksum COMMAND test_checksum)
+
+add_executable(test_euparser
+    tests/unit/test_euparser.cpp
+)
+target_include_directories(test_euparser PRIVATE ${CMAKE_SOURCE_DIR})
+target_link_libraries(test_euparser PRIVATE Qt6::Test)
+set_target_properties(test_euparser PROPERTIES AUTOMOC ON)
+add_test(NAME EuParser COMMAND test_euparser)
+
+add_executable(test_configdb
+    tests/unit/test_configdb.cpp
+    module/configdb/dp_app_configdb.cpp
+    module/logging/dp_wrp_logging.cpp
+)
+target_include_directories(test_configdb PRIVATE ${CMAKE_SOURCE_DIR})
+target_link_libraries(test_configdb PRIVATE Qt6::Test Qt6::Sql)
+set_target_properties(test_configdb PROPERTIES AUTOMOC ON)
+add_test(NAME ConfigDb COMMAND test_configdb)
+configure_file(${CMAKE_SOURCE_DIR}/settings.ini
+    ${CMAKE_BINARY_DIR}/tests/unit/settings.ini COPYONLY)

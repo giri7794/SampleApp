@@ -1,7 +1,7 @@
 <RCC>
  <qresource prefix="/">
-  <file>Resources/dbScript/create_database.sql</file>
-  <file>Resources/dbScript/migration_1_0_to_1_1.sql</file>
-  <file>Resources/dbScript/migration_1_0_to_2_0.sql</file>
+  <file>resources/dbScript/create_database.sql</file>
+  <file>resources/dbScript/migration_1_0_to_1_1.sql</file>
+  <file>resources/dbScript/migration_1_0_to_2_0.sql</file>
  </qresource>
 </RCC>

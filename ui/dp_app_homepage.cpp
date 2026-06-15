@@ -9,6 +9,7 @@
 #include "dp_app_interlockdialog.h"
 #include "module/communication/dp_wrp_productpro.h"
 #include "module/configdb/dp_app_configdb.h"
+#include "common/EuExprParser.h"
 
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -98,110 +99,6 @@ static void initLeds()
         s_ledRed   = new QPixmap(makeLedPixmap(QColor(0xCC, 0x22, 0x22)));
         s_ledGrey  = new QPixmap(makeLedPixmap(QColor(0x88, 0x88, 0x88)));
     }
-}
-
-/* ---- EU expression evaluator ---- */
-/*
- * Evaluates a simple arithmetic expression string with a single variable 'x'.
- * Grammar:
- *   expr   = term   (('+' | '-') term)*
- *   term   = factor (('*' | '/') factor)*
- *   factor = '-' factor | '(' expr ')' | NUMBER | 'x' | 'X'
- * Returns x unchanged on parse error.
- */
-struct EuParser {
-    const char *pos;
-    double      xVal;
-    bool        ok;
-
-    explicit EuParser(const char *str, double x)
-        : pos(str), xVal(x), ok(true) {}
-
-    void skipWs() {
-        while (*pos == ' ' || *pos == '\t') { ++pos; }
-    }
-
-    double parseExpr() {
-        double val = parseTerm();
-        skipWs();
-        while (*pos == '+' || *pos == '-') {
-            const char op = *pos++;
-            const double rhs = parseTerm();
-            val = (op == '+') ? (val + rhs) : (val - rhs);
-            skipWs();
-        }
-        return val;
-    }
-
-    double parseTerm() {
-        double val = parseFactor();
-        skipWs();
-        while (*pos == '*' || *pos == '/') {
-            const char op = *pos++;
-            const double rhs = parseFactor();
-            if (op == '/') {
-                if (rhs == 0.0) { ok = false; return 0.0; }
-                val /= rhs;
-            } else {
-                val *= rhs;
-            }
-            skipWs();
-        }
-        return val;
-    }
-
-    double parseFactor() {
-        skipWs();
-        if (*pos == '-') {
-            ++pos;
-            return -parseFactor();
-        }
-        if (*pos == '(') {
-            ++pos;
-            const double val = parseExpr();
-            skipWs();
-            if (*pos == ')') { ++pos; } else { ok = false; }
-            return val;
-        }
-        if (*pos == 'x' || *pos == 'X') {
-            ++pos;
-            return xVal;
-        }
-        if (*pos == '.' || (*pos >= '0' && *pos <= '9')) {
-            char *end = nullptr;
-            const double val = std::strtod(pos, &end);
-            if (end == pos) { ok = false; return 0.0; }
-            pos = end;
-            return val;
-        }
-        ok = false;
-        return 0.0;
-    }
-};
-
-/**
- * @brief Converts voltage @p x to an engineering unit value using @p expr.
- *
- * @p expr is a simple arithmetic expression with 'x' as the voltage variable.
- * Examples: "x * 40", "x / 0.025 + 10", "(x - 0.5) * 100".
- * Returns @p x unchanged if @p expr is empty, is just "x", or fails to parse.
- */
-static double evalEuExpression(const QString &expr, double x)
-{
-    if (expr.isEmpty()) { return x; }
-    const QByteArray utf8 = expr.toUtf8();
-    EuParser parser(utf8.constData(), x);
-    const double result = parser.parseExpr();
-    return parser.ok ? result : x;
-}
-
-/** @brief Converts a raw 12-bit ADC count to engineering units via voltage. */
-static double adcToEu(U16BIT raw, const QString &euExpression)
-{
-    static constexpr double ADC_REF   = 2.5;
-    static constexpr double ADC_SCALE = 4095.0; /* 0x0FFF */
-    const double voltage = static_cast<double>(raw & 0x0FFFU) * ADC_REF / ADC_SCALE;
-    return evalEuExpression(euExpression, voltage);
 }
 
 } /* anonymous namespace */

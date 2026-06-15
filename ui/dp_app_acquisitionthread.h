@@ -94,6 +94,9 @@ private:
     /** @brief Opens (on first call) and appends one CSV line to the health log. */
     void writeHealthLog(const HealthPacket &pkt);
 
+    /** @brief Builds a timestamped health log file path under Reports/<date>/. */
+    QString buildNewHealthLogPath() const;
+
     static constexpr U32BIT POLL_INTERVAL_MS = 10U; /**< Acquisition interval. */
 
     ProductWrapper    *m_wrapper;
